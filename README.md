@@ -2,9 +2,50 @@
 
 PFA de Yasmine ANWAR et Fadwa ZARII — EMSI Casablanca Centre, 2026–2027.
 
-**Livraison actuelle : section 3.1, tâches C3-01 à C3-04.** Le dépôt contient un
-socle exécutable, pas encore les fonctionnalités BF1–BF10. Aucun import, compte,
-suivi, simulateur actif ou modèle entraîné n'est présenté comme réalisé.
+**Section 3.1 validée par Yasmine. Livraison en attente de validation : C3-05,
+audit du premier CSV PhysioNet (section 3.2).** Le dépôt contient le socle exécutable
+et un outil d'audit hors ligne, pas encore les fonctionnalités BF1–BF10. Aucun
+import, compte, suivi, simulateur actif ou modèle entraîné n'est présenté comme réalisé.
+
+## C3-05 : examiner le premier CSV
+
+Le fichier étudié provient du [BIDMC PPG and Respiration Dataset, v1.0.0](https://physionet.org/content/bidmc/1.0.0/)
+de Pimentel, Johnson, Charlton et Clifton, DOI [10.13026/C2208R](https://doi.org/10.13026/C2208R).
+La page officielle indique une licence [Open Data Commons Attribution v1.0](https://physionet.org/content/bidmc/view-license/1.0.0/).
+Le fichier `LICENSE` d'origine accompagne le téléchargement local. Publication
+d'origine : Pimentel et al., DOI [10.1109/TBME.2016.2613124](https://doi.org/10.1109/TBME.2016.2613124).
+Référence de la plateforme : Pollard et al., *Nature Health* (2026), DOI
+[10.1038/s44360-026-00096-z](https://doi.org/10.1038/s44360-026-00096-z), indiquée sur la page PhysioNet consultée.
+
+Depuis la racine du projet, dans PowerShell :
+
+```powershell
+# Télécharge uniquement le CSV 01, sa licence et le manifeste SHA-256.
+.\scripts\Get-BidmcSample.ps1
+
+# Lecture du fichier entier et rapports issus des résultats réellement calculés.
+python scripts/audit_bidmc_csv.py data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv --checksum-file data/physionet/bidmc/1.0.0/SHA256SUMS.txt --output docs/audits/c3-05-bidmc01.json --markdown docs/audits/c3-05-bidmc01.md
+
+# Tests de l'outil, sans réseau, base ou dépendance Python supplémentaire.
+python -m unittest discover -s tests/data_audit -v
+```
+
+`Get-BidmcSample.ps1` contrôle l'empreinte officielle et conserve un CSV déjà
+présent sans le remplacer. Le dataset brut se trouve dans `data/` et reste ignoré
+par Git. `audit_bidmc_csv.py` lit les octets, conserve leur empreinte, sélectionne
+`Time [s]` et **HR**, puis examine toutes les lignes. `PULSE` reste distinct de HR.
+L'outil détecte les anomalies sans modifier le fichier ni écrire dans PostgreSQL.
+Une cadence attendue de 1 seconde est utilisée pour ce fichier Numerics, conformément
+à la description PhysioNet ; aucun seuil clinique n'est ajouté.
+
+Les valeurs absentes et les trous temporels sont comptés séparément. Des mesures
+successives avec le même bpm ne sont pas des doublons : le contrôle des doublons
+porte ici sur l'instant. L'audit ne remplace pas la validation métier du futur import.
+
+Livrables : [résultats générés](docs/audits/c3-05-bidmc01.md),
+[résultats JSON](docs/audits/c3-05-bidmc01.json),
+[code expliqué et vérifications C3-05](docs/verification-C3-05.md).
+L'authentification, le modèle UML/JPA et la validation d'import C3-06 attendent leurs tâches.
 
 ## Composants et justification
 
@@ -63,12 +104,18 @@ CardioView/
 ├── database/README.md
 ├── docs/
 │   ├── decisions.md
-│   └── verification-3.1.md
+│   ├── verification-3.1.md
+│   ├── verification-C3-05.md
+│   └── audits/c3-05-bidmc01.{json,md}
 ├── scripts/
+│   ├── Get-BidmcSample.ps1
+│   ├── audit_bidmc_csv.py
 │   ├── Initialize-Dev.ps1
 │   ├── Use-Java21.ps1
 │   └── Test-Smoke.ps1
-├── tests/README.md
+├── tests/
+│   ├── data_audit/test_audit_bidmc_csv.py
+│   └── README.md
 ├── pom.xml
 ├── docker-compose.yml
 ├── .env.example
@@ -191,7 +238,9 @@ git remote -v                       # Contrôle de l'URL fetch/push
 ```
 
 Le commit vide donne un point d'ancrage à `main`, sans y placer du code non vérifié.
-Les fichiers de cette livraison sont laissés à examiner sur la branche de travail.
+La section 3.1 validée a ensuite été enregistrée localement dans le commit
+`99f4d87`, puis `git switch -c codex/c3-05-audit-bidmc` a isolé la tâche C3-05.
+Les modifications C3-05 sont laissées à examiner avant leur validation.
 Aucun push ni fusion dans `main` n'a été effectué. `.gitignore` exclut notamment
 `.env`, les dépendances, sorties, données et modèles.
 

@@ -2,10 +2,33 @@
 
 ## Périmètre de cette livraison
 
-Section 3.1 uniquement, tâches C3-01 à C3-04. Les trois documents ont été lus :
+Section 3.1 initialisée puis explicitement validée par Yasmine. La tâche courante
+est C3-05, lecture/audit du premier CSV (section 3.2), en attente de validation.
+Les trois documents ont été lus :
 le cahier corrigé régit les obligations, le rapport de 32 pages l'architecture,
 le design et la numérotation, le guide l'ordre du travail. Le texte de demande
 de Yasmine limite explicitement cette première livraison à l'initialisation.
+
+## Choix pour C3-05
+
+- Suivre la prochaine tâche numérotée du guide : C3-05. Elle ne nécessite pas
+  encore d'entité JPA ni de résoudre l'association ConfigurationSimulation.
+- Utiliser un outil Python autonome avec la bibliothèque standard pour étudier
+  le CSV. Ce choix d'outillage d'audit a été annoncé avant création des fichiers.
+  La future validation et l'import métier restent à réaliser dans le backend Java.
+- Acquérir uniquement `bidmc_01_Numerics.csv` v1.0.0 depuis PhysioNet, avec licence
+  et contrôle SHA-256 officiel. Le fichier brut reste dans `data/`, ignoré par Git.
+- Conserver les octets d'origine. Nettoyer les espaces des noms de colonnes pour
+  les identifier, sans réécrire le CSV. Sélectionner HR, jamais PULSE ou PR à sa place.
+- Classer les cellules vides et marqueurs `NaN`, `NA`, `N/A`, `null` comme absents
+  pour l'audit ; distinguer les textes non numériques et les valeurs infinies.
+  Ce classement technique ne fixe pas les règles d'acceptation de l'import C3-06.
+- Vérifier la grille temporelle de 1 seconde décrite par la source officielle,
+  sur l'étendue observable. Aucune interpolation, suppression, correction de bpm
+  ni interprétation clinique n'est appliquée.
+- Versionner le code et les rapports d'audit ; conserver les données brutes hors Git.
+- Enregistrer localement le socle 3.1 validé (`99f4d87`), puis créer la branche
+  `codex/c3-05-audit-bidmc`. Ne pas fusionner dans `main` ni pousser sur GitHub.
 
 ## Choix d'initialisation
 
