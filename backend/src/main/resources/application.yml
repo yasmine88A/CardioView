@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: cardioview-backend
+  profiles:
+    default: dev
+  config:
+    import: optional:file:.env[.properties],optional:file:../.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:55432}/${POSTGRES_DB:cardioview}
+    username: ${POSTGRES_USER:cardioview}
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: cardioview
+  flyway:
+    default-schema: cardioview
+    schemas: cardioview
+    create-schemas: true
+server:
+  port: ${BACKEND_PORT:8080}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+cardioview:
+  analysis-base-url: ${ANALYSIS_BASE_URL:http://localhost:8000}

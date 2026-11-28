@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: cardioview-iot-simulator
+  config:
+    import: optional:file:.env[.properties],optional:file:../.env[.properties]
+server:
+  port: ${IOT_PORT:8081}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+cardioview:
+  backend-ws-url: ${BACKEND_IOT_WS_URL:ws://localhost:8080/ws/iot}
+# Configuration réservée : aucune connexion ni génération à l'étape 3.1.

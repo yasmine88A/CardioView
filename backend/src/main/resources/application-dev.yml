@@ -1,0 +1,4 @@
+logging:
+  level:
+    ma.emsi.cardioview: DEBUG
+# Le profil dev conserve la sécurité et PostgreSQL ; aucune base H2 de substitution.

@@ -1,0 +1,37 @@
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+
+# Dépendances et sorties
+node_modules/
+dist/
+target/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Données / modèles / preuves locales non publiées
+tmp/
+data/
+models/
+*.joblib
+*.pkl
+*.log
+test-results/
+playwright-report/
+
+# Éditeurs et OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
