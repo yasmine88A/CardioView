@@ -1,0 +1,35 @@
+{
+  "canProceed" : false,
+  "allRowsRead" : true,
+  "rowsRead" : 2,
+  "rowsAccepted" : 0,
+  "rowsRejected" : 2,
+  "columns" : [ "Time [s]", "PULSE" ],
+  "blockingErrors" : [ {
+    "code" : "MISSING_COLUMN",
+    "line" : 1,
+    "column" : "HR",
+    "message" : "La colonne obligatoire HR est absente.",
+    "relatedLine" : null
+  } ],
+  "rejectedRows" : [ {
+    "line" : 2,
+    "reasons" : [ {
+      "code" : "INVALID_HEADER",
+      "line" : 2,
+      "column" : null,
+      "message" : "La ligne ne peut pas être interprétée : l'en-tête est invalide.",
+      "relatedLine" : null
+    } ]
+  }, {
+    "line" : 3,
+    "reasons" : [ {
+      "code" : "INVALID_HEADER",
+      "line" : 3,
+      "column" : null,
+      "message" : "La ligne ne peut pas être interprétée : l'en-tête est invalide.",
+      "relatedLine" : null
+    } ]
+  } ],
+  "warnings" : [ ]
+}

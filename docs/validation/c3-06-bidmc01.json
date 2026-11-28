@@ -1,0 +1,11 @@
+{
+  "canProceed" : true,
+  "allRowsRead" : true,
+  "rowsRead" : 481,
+  "rowsAccepted" : 481,
+  "rowsRejected" : 0,
+  "columns" : [ "Time [s]", "HR", "PULSE", "RESP", "SpO2" ],
+  "blockingErrors" : [ ],
+  "rejectedRows" : [ ],
+  "warnings" : [ ]
+}

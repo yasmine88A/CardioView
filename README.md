@@ -2,10 +2,48 @@
 
 PFA de Yasmine ANWAR et Fadwa ZARII — EMSI Casablanca Centre, 2026–2027.
 
-**Section 3.1 validée par Yasmine. Livraison en attente de validation : C3-05,
-audit du premier CSV PhysioNet (section 3.2).** Le dépôt contient le socle exécutable
-et un outil d'audit hors ligne, pas encore les fonctionnalités BF1–BF10. Aucun
-import, compte, suivi, simulateur actif ou modèle entraîné n'est présenté comme réalisé.
+**Section 3.1 et C3-05 validées par Yasmine. Livraison en attente de validation :
+C3-06, validation CSV et bilan (section 3.2).** Le dépôt contient le socle,
+l'audit Python et le validateur Java. L'enregistrement en base C3-07, l'API
+d'import, les comptes, le suivi, le simulateur actif et les modèles restent à réaliser.
+
+## C3-06 : valider un CSV et consulter son bilan
+
+Le service Java `CsvValidationService` réutilise le profil étudié en C3-05 :
+`Time [s]`, HR distincte de PULSE/PR, valeurs absentes visibles, comparaison précise
+des temps et contrôle des doublons. Son bilan donne lignes lues, candidates
+acceptées, lignes rejetées avec motifs, erreurs bloquantes et avertissements.
+**Aucune ligne n'est enregistrée en base à cette étape.**
+
+Depuis la racine, dans PowerShell :
+
+```powershell
+# Validation et bilan JSON, sans démarrer Spring ni utiliser PostgreSQL.
+.\scripts\Validate-Csv.ps1 -CsvPath data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv -OutputPath docs/validation/c3-06-bidmc01.json
+
+# Tests Java, avec contrôle du fichier réel et du rapport C3-05 validé.
+. .\scripts\Use-Java21.ps1
+$cardioCsvPath = (Resolve-Path 'data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv').Path
+mvn -B -pl backend test "-Dcardioview.csv=$cardioCsvPath"
+```
+
+La commande de validation retourne 0 si le fichier est exploitable, 1 s'il est
+bloqué et 2 en cas d'erreur d'exécution. `rowsAccepted` compte des candidates
+valides **par ligne**, jamais des insertions. Un fichier globalement bloqué a
+`canProceed=false`, même s'il contient de telles candidates ; le service ne remet
+alors aucune donnée utilisable au futur import. Une lecture interrompue donne
+`allRowsRead=false` et des compteurs limités au préfixe examiné.
+
+Les erreurs de contenu rejettent les lignes concernées ; une structure inexploitable,
+un CSV illisible ou un retour temporel en arrière bloque le fichier entier. Les
+lacunes restent signalées sans interpolation. Les règles exactes, les limites
+techniques et les codes sont dans le [contrat de validation](docs/validation-csv.md).
+
+Livrables : [bilan réel](docs/validation/c3-06-bidmc01.json),
+[exemple construit avec rejets](docs/validation/c3-06-mixed.json),
+[exemple construit bloqué](docs/validation/c3-06-backwards.json),
+[code expliqué et vérifications C3-06](docs/verification-C3-06.md).
+Le formulaire React reste réservé à C3-08 et les routes métier restent fermées.
 
 ## C3-05 : examiner le premier CSV
 
@@ -45,7 +83,8 @@ porte ici sur l'instant. L'audit ne remplace pas la validation métier du futur 
 Livrables : [résultats générés](docs/audits/c3-05-bidmc01.md),
 [résultats JSON](docs/audits/c3-05-bidmc01.json),
 [code expliqué et vérifications C3-05](docs/verification-C3-05.md).
-L'authentification, le modèle UML/JPA et la validation d'import C3-06 attendent leurs tâches.
+L'authentification et le modèle UML/JPA attendent leurs tâches ; la validation
+Java locale est désormais réalisée dans C3-06 ci-dessus.
 
 ## Composants et justification
 
@@ -81,7 +120,8 @@ CardioView/
 ├── backend/
 │   ├── src/main/java/ma/emsi/cardioview/backend/
 │   │   ├── CardioViewApplication.java
-│   │   └── config/SecurityConfig.java
+│   │   ├── config/SecurityConfig.java
+│   │   └── csv/                 # service, bilan, DTO temporaires et commande locale
 │   ├── src/main/resources/
 │   │   ├── application.yml
 │   │   ├── application-dev.yml
@@ -106,15 +146,20 @@ CardioView/
 │   ├── decisions.md
 │   ├── verification-3.1.md
 │   ├── verification-C3-05.md
+│   ├── verification-C3-06.md
+│   ├── validation-csv.md
+│   ├── validation/              # bilans JSON exécutés en C3-06
 │   └── audits/c3-05-bidmc01.{json,md}
 ├── scripts/
 │   ├── Get-BidmcSample.ps1
 │   ├── audit_bidmc_csv.py
+│   ├── Validate-Csv.ps1
 │   ├── Initialize-Dev.ps1
 │   ├── Use-Java21.ps1
 │   └── Test-Smoke.ps1
 ├── tests/
 │   ├── data_audit/test_audit_bidmc_csv.py
+│   ├── fixtures/csv/            # cas construits, sans données patient
 │   └── README.md
 ├── pom.xml
 ├── docker-compose.yml
@@ -215,8 +260,15 @@ docker compose config --quiet
 
 Les tests Java backend utilisent le profil `test`, sans datasource, pour vérifier le
 démarrage HTTP et les règles de fermeture. Ils ne constituent pas un test de base.
+Ils couvrent aussi le service CSV et sa commande locale. Le contrôle optionnel
+du CSV réel est activé par `-Dcardioview.csv=<chemin absolu>` ; sans ce paramètre,
+ce seul test est ignoré pour permettre un clone sans données brutes.
 Le démarrage réel avec PostgreSQL, la migration et les requêtes HTTP sont vérifiés
 séparément. Résultats observés et limites : [vérification 3.1](docs/verification-3.1.md).
+
+Sous Windows, arrêter un backend lancé directement depuis le JAR de `target/`
+avant `mvn verify` ou `mvn package` : ce processus peut verrouiller le JAR lors
+du reconditionnement. `mvn test` et la commande de validation ne remplacent pas ce JAR.
 
 Arrêt des processus au premier plan : `Ctrl+C` dans chaque terminal.
 Arrêt PostgreSQL en conservant les données : `docker compose stop postgres`.
@@ -240,7 +292,9 @@ git remote -v                       # Contrôle de l'URL fetch/push
 Le commit vide donne un point d'ancrage à `main`, sans y placer du code non vérifié.
 La section 3.1 validée a ensuite été enregistrée localement dans le commit
 `99f4d87`, puis `git switch -c codex/c3-05-audit-bidmc` a isolé la tâche C3-05.
-Les modifications C3-05 sont laissées à examiner avant leur validation.
+Après validation de C3-05, le commit local `c6405f5` l'a enregistrée, puis
+`git switch -c codex/c3-06-validation-csv` a isolé C3-06. Les modifications C3-06
+sont laissées à examiner avant leur validation.
 Aucun push ni fusion dans `main` n'a été effectué. `.gitignore` exclut notamment
 `.env`, les dépendances, sorties, données et modèles.
 
