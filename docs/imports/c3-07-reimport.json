@@ -1,0 +1,19 @@
+{
+  "status" : "ALREADY_IMPORTED",
+  "seanceId" : 1,
+  "createurId" : 1,
+  "fileName" : "bidmc_01_Numerics.csv",
+  "sha256" : "27d43794cf2e7150db10e8bfe61d2bfdb26873a8f1629ffc5fbee5c9a4eb6ef5",
+  "rowsInserted" : 0,
+  "validation" : {
+    "canProceed" : true,
+    "allRowsRead" : true,
+    "rowsRead" : 481,
+    "rowsAccepted" : 481,
+    "rowsRejected" : 0,
+    "columns" : [ "Time [s]", "HR", "PULSE", "RESP", "SpO2" ],
+    "blockingErrors" : [ ],
+    "rejectedRows" : [ ],
+    "warnings" : [ ]
+  }
+}

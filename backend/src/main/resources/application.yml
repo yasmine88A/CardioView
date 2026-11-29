@@ -16,6 +16,9 @@ spring:
     properties:
       hibernate:
         default_schema: cardioview
+        jdbc:
+          batch_size: 50
+        order_inserts: true
   flyway:
     default-schema: cardioview
     schemas: cardioview

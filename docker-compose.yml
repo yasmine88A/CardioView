@@ -18,5 +18,22 @@ services:
       retries: 12
     restart: unless-stopped
 
+  postgres-test:
+    profiles: ["test"]
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: cardioview_test_c3_07
+      POSTGRES_USER: ${POSTGRES_USER:-cardioview}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Exécuter scripts/Initialize-Dev.ps1}
+    ports:
+      - "127.0.0.1:${TEST_POSTGRES_PORT:-55433}:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d cardioview_test_c3_07"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
 volumes:
   postgres_data:

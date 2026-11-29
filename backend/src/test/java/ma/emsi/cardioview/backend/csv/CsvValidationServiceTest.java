@@ -55,6 +55,7 @@ class CsvValidationServiceTest {
         var result = validate("Time [s],HR,note\n0,94,\"a, b\"\n1,95,\"line\nnext \"\"quoted\"\"\"\n2,96,end\n");
         assertThat(result.report().canProceed()).isTrue();
         assertThat(result.acceptedRows()).extracting(ValidatedCsvRow::line).containsExactly(2L, 3L, 5L);
+        assertThat(result.acceptedRows()).extracting(ValidatedCsvRow::sourceIndex).containsExactly(0L, 1L, 2L);
     }
 
     @Test

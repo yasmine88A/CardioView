@@ -1,0 +1,53 @@
+{
+  "task": "C3-07",
+  "suites": [
+    {
+      "name": "ma.emsi.cardioview.backend.BootstrapTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "ma.emsi.cardioview.backend.csv.CsvReferenceFileTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "ma.emsi.cardioview.backend.csv.CsvValidationCliTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "ma.emsi.cardioview.backend.csv.CsvValidationServiceTest",
+      "tests": 31,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "ma.emsi.cardioview.backend.importation.CsvImportIntegrationTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "ma.emsi.cardioview.backend.importation.CsvImportServiceTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "totals": {
+    "tests": 59,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

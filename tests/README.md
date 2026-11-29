@@ -36,3 +36,25 @@ mvn -B -pl backend test "-Dcardioview.csv=$cardioCsvPath"
 
 `tests/fixtures/csv/` fournit les exemples construits utilisés pour produire les
 bilans de démonstration. Résultats et commandes : `docs/verification-C3-06.md`.
+
+## Import transactionnel C3-07
+
+`CsvImportServiceTest` vérifie la validation préalable, la copie exacte du CSV
+et l'absence d'appel à la persistance lorsqu'un fichier est bloqué.
+`CsvImportIntegrationTest` vérifie les transactions réellement validées dans
+PostgreSQL, les 481 valeurs sources, les contraintes, la précision décimale,
+les réimports et quatre appels concurrents. Un trigger créé seulement dans la
+base éphémère provoque une erreur après la première insertion pour vérifier
+l'annulation de toute la transaction.
+
+```powershell
+docker compose --profile test up -d --wait postgres-test
+. .\scripts\Use-Java21.ps1
+$cardioCsvPath = (Resolve-Path 'data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv').Path
+mvn -B -pl backend test -Dcardioview.integration=true "-Dcardioview.csv=$cardioCsvPath"
+docker compose --profile test stop postgres-test
+```
+
+Les tests PostgreSQL sont activés uniquement par `cardioview.integration=true`.
+Ils refusent le nettoyage si la base n'est pas `cardioview_test_c3_07`.
+Résultats exécutés : `docs/verification-C3-07.md` et `docs/imports/c3-07-test-results.json`.

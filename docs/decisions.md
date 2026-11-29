@@ -2,12 +2,44 @@
 
 ## Périmètre de cette livraison
 
-Section 3.1 et tâche C3-05 explicitement validées par Yasmine. La tâche courante
-est C3-06, validation CSV et bilan (section 3.2), en attente de validation.
+Section 3.1 et tâches C3-05/C3-06 explicitement validées par Yasmine. La tâche
+courante est C3-07, import transactionnel PostgreSQL, en attente de validation.
 Les trois documents ont été lus :
 le cahier corrigé régit les obligations, le rapport de 32 pages l'architecture,
 le design et la numérotation, le guide l'ordre du travail. Le texte de demande
 de Yasmine limite explicitement cette première livraison à l'initialisation.
+
+## Choix pour C3-07
+
+- Examiner à nouveau la figure 3.1 et implémenter seulement le sous-ensemble
+  Utilisateur → Seance → Mesure. Créateur et séance sont des associations
+  obligatoires. Les rôles, exécutions, simulations et modèles restent à leurs tâches.
+- Conserver les noms métier et les cardinalités. Persister temps/HR en
+  `NUMERIC` sans échelle imposée et `BigDecimal` plutôt qu'en flottants, pour
+  satisfaire la conservation exacte des valeurs originales. Cette précision
+  des types `double` du diagramme a été annoncée avant codage, sans changer le LaTeX.
+- Réutiliser le validateur C3-06. Ajouter l'index logique source à son DTO
+  temporaire pour conserver les trous de lignes rejetées et distinguer index/ligne physique.
+- Valider avant toute persistance, puis utiliser un bean transactionnel séparé,
+  avec rollback sur exception. Ne jamais transmettre de candidates d'un fichier bloqué.
+- Archiver dans la séance les octets CSV exacts, le SHA-256, la référence source,
+  le bilan complet et ses compteurs. Le temps d'import est stocké en UTC.
+- Imposer les unicités séance/index et séance/temps. Un même fichier, octet pour
+  octet, est unique par créateur ; une répétition renvoie la séance existante.
+  Un verrou du créateur couvre aussi les imports concurrents.
+- La commande locale crée dans la transaction une identité technique inactive,
+  avec BCrypt d'une valeur aléatoire non conservée. Aucun compte humain, rôle
+  applicatif, connexion ou permission n'est décidé ici.
+- Tester les vraies transactions PostgreSQL 18.7 dans un conteneur éphémère sur
+  55433, séparé du projet sur 55432. Vérifier le nom de base avant chaque nettoyage.
+- Garder la seule séance réelle et ses 481 mesures dans la base du projet ;
+  les fichiers construits de test ne créent aucune séance artificielle dans cette base.
+- Conserver l'export complet de mesures localement et hors Git ; les reçus,
+  contrôles, échantillons SQL et bilans sont les preuves versionnables.
+- Commit local de C3-06 validée : `abaaef4`. Branche de travail :
+  `codex/c3-07-import-transactionnel`. Aucun push ni changement de main.
+
+Les relations, garanties et commandes sont détaillées dans `docs/import-transactionnel.md`.
 
 ## Choix pour C3-06
 

@@ -2,10 +2,51 @@
 
 PFA de Yasmine ANWAR et Fadwa ZARII — EMSI Casablanca Centre, 2026–2027.
 
-**Section 3.1 et C3-05 validées par Yasmine. Livraison en attente de validation :
-C3-06, validation CSV et bilan (section 3.2).** Le dépôt contient le socle,
-l'audit Python et le validateur Java. L'enregistrement en base C3-07, l'API
-d'import, les comptes, le suivi, le simulateur actif et les modèles restent à réaliser.
+**Section 3.1, C3-05 et C3-06 validées par Yasmine. Livraison en attente de validation :
+C3-07, import transactionnel PostgreSQL.** Le dépôt contient le socle, l'audit,
+le validateur Java et la persistance des séances importées. L'interface d'import
+C3-08, l'authentification, les routes métier, le suivi, la simulation et les modèles
+restent à réaliser.
+
+## C3-07 : enregistrer une séance et ses mesures
+
+Relations : **Utilisateur → plusieurs séances → plusieurs mesures**. Chaque
+séance et chaque mesure ont un propriétaire obligatoire par clé étrangère.
+La migration Flyway V2 crée `utilisateur`, `seance`, `mesure` et leurs contraintes.
+HR et temps sont conservés en `NUMERIC`/`BigDecimal`, avec l'index CSV original,
+la ligne source, le CSV exact, son SHA-256 et le bilan JSON de C3-06.
+
+Depuis la racine, avec PostgreSQL CardioView sur le port 55432 :
+
+```powershell
+docker compose up -d --wait postgres
+.\scripts\Import-Csv.ps1 -CsvPath data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv -OutputPath docs/imports/c3-07-bidmc01.json -SourceReference 'https://physionet.org/files/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv'
+```
+
+La commande utilise une identité technique locale **inactive** et n'ouvre aucun
+serveur HTTP. Le service normal exige un créateur existant ; l'authentification
+reste à implémenter. `IMPORTED` signifie transaction validée ; `ALREADY_IMPORTED`
+réutilise la séance du même créateur pour les mêmes octets, sans nouvelles mesures ;
+`REJECTED` ne crée aucune séance. Une erreur SQL annule toute la transaction.
+Les rejets par ligne restent dans le bilan conservé en base.
+
+Tests sur un PostgreSQL **éphémère distinct**, port 55433 :
+
+```powershell
+docker compose --profile test up -d --wait postgres-test
+. .\scripts\Use-Java21.ps1
+$cardioCsvPath = (Resolve-Path 'data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv').Path
+mvn -B -pl backend test -Dcardioview.integration=true "-Dcardioview.csv=$cardioCsvPath"
+docker compose --profile test stop postgres-test
+```
+
+Documentation : [transaction, relations et choix de stockage](docs/import-transactionnel.md),
+[résultats réels C3-07](docs/verification-C3-07.md),
+[reçu de l'import](docs/imports/c3-07-bidmc01.json),
+[comparaison SQL/source](docs/imports/c3-07-verification.json).
+Le fichier [database/verify-import.sql](database/verify-import.sql) fournit les
+contrôles SQL en lecture seule. La base du projet conserve réellement la séance
+BIDMC 01 et ses 481 mesures après les vérifications.
 
 ## C3-06 : valider un CSV et consulter son bilan
 
@@ -121,11 +162,15 @@ CardioView/
 │   ├── src/main/java/ma/emsi/cardioview/backend/
 │   │   ├── CardioViewApplication.java
 │   │   ├── config/SecurityConfig.java
+│   │   ├── domain/              # Utilisateur, Seance, Mesure, SourceType
+│   │   ├── persistence/         # repositories JPA
+│   │   ├── importation/         # validation puis transaction
 │   │   └── csv/                 # service, bilan, DTO temporaires et commande locale
+│   ├── src/main/java/ma/emsi/cardioview/tools/CsvImportCli.java
 │   ├── src/main/resources/
 │   │   ├── application.yml
 │   │   ├── application-dev.yml
-│   │   └── db/migration/V1__initialize_schema.sql
+│   │   └── db/migration/        # V1 initialisation, V2 import transactionnel
 │   ├── src/test/
 │   └── pom.xml
 ├── iot-simulator/
@@ -141,12 +186,15 @@ CardioView/
 │   ├── requirements-dev.txt
 │   ├── requirements-dev.lock
 │   └── pytest.ini
-├── database/README.md
+├── database/                   # notice et contrôles SQL
 ├── docs/
 │   ├── decisions.md
 │   ├── verification-3.1.md
 │   ├── verification-C3-05.md
 │   ├── verification-C3-06.md
+│   ├── verification-C3-07.md
+│   ├── import-transactionnel.md
+│   ├── imports/                 # reçus et preuves SQL de C3-07
 │   ├── validation-csv.md
 │   ├── validation/              # bilans JSON exécutés en C3-06
 │   └── audits/c3-05-bidmc01.{json,md}
@@ -154,6 +202,8 @@ CardioView/
 │   ├── Get-BidmcSample.ps1
 │   ├── audit_bidmc_csv.py
 │   ├── Validate-Csv.ps1
+│   ├── Import-Csv.ps1
+│   ├── verify_stored_bidmc.py
 │   ├── Initialize-Dev.ps1
 │   ├── Use-Java21.ps1
 │   └── Test-Smoke.ps1
@@ -176,7 +226,8 @@ contrôleurs, DTO, services et repositories nécessaires. Le frontend recevra le
 six pages Connexion, Importation, Séances, Simulation, Suivi et Historique, avec
 des composants communs. Le simulateur recevra génération, pilotage et client WS.
 Le service Python recevra modèles, préparation, entraînement et évaluation.
-Ces répertoires métier sont **proposés**, pas créés avec du code vide.
+Le module `importation` existe désormais pour C3-07 ; les autres extensions restent
+proposées et ne sont pas créées avec du code vide.
 
 ## Préparer Windows
 
@@ -293,8 +344,9 @@ Le commit vide donne un point d'ancrage à `main`, sans y placer du code non vé
 La section 3.1 validée a ensuite été enregistrée localement dans le commit
 `99f4d87`, puis `git switch -c codex/c3-05-audit-bidmc` a isolé la tâche C3-05.
 Après validation de C3-05, le commit local `c6405f5` l'a enregistrée, puis
-`git switch -c codex/c3-06-validation-csv` a isolé C3-06. Les modifications C3-06
-sont laissées à examiner avant leur validation.
+`git switch -c codex/c3-06-validation-csv` a isolé C3-06. Après sa validation,
+le commit local `abaaef4` l'a enregistrée et la branche `codex/c3-07-import-transactionnel`
+a été créée. Les modifications C3-07 sont laissées à examiner avant leur validation.
 Aucun push ni fusion dans `main` n'a été effectué. `.gitignore` exclut notamment
 `.env`, les dépendances, sorties, données et modèles.
 

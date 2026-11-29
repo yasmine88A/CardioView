@@ -27,6 +27,8 @@ models/
 *.log
 test-results/
 playwright-report/
+# Export SQL complet des mesures : preuve locale, pas de copie du dataset dans Git.
+docs/imports/*-stored-measures.csv
 
 # Éditeurs et OS
 .idea/
