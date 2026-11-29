@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${TEST_POSTGRES_PORT:55433}/cardioview_test_c3_07
+    username: ${POSTGRES_USER:cardioview}
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    properties:
+      hibernate:
+        default_schema: cardioview

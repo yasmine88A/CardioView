@@ -1,0 +1,78 @@
+ version |            description             | success
+---------+------------------------------------+---------
+         | << Flyway Schema Creation >>       | t
+ 1       | initialize schema                  | t
+ 2       | imported sessions and measurements | t
+(3 rows)
+
+      table_name
+-----------------------
+ flyway_schema_history
+ mesure
+ seance
+ utilisateur
+(4 rows)
+
+ id |  source  |      nom_fichier      |      createur      | actif | nb_lignes_lues | nb_lignes_rejetees | nb_mesures |                            csv_sha256                            |                          archive_sha256                          |                            reference_source
+----+----------+-----------------------+--------------------+-------+----------------+--------------------+------------+------------------------------------------------------------------+------------------------------------------------------------------+-------------------------------------------------------------------------
+  1 | IMPORTED | bidmc_01_Numerics.csv | local-import-c3-07 | f     |            481 |                  0 |        481 | 27d43794cf2e7150db10e8bfe61d2bfdb26873a8f1629ffc5fbee5c9a4eb6ef5 | 27d43794cf2e7150db10e8bfe61d2bfdb26873a8f1629ffc5fbee5c9a4eb6ef5 | https://physionet.org/files/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv
+(1 row)
+
+ seance_id | mesures | index_uniques | temps_uniques | debut_secondes | fin_secondes | hr_min | hr_max
+-----------+---------+---------------+---------------+----------------+--------------+--------+--------
+         1 |     481 |           481 |           481 |              0 |          480 |     88 |     95
+(1 row)
+
+ index_mesure | elapsed_seconds | bpm | csv_line_number |  qualite
+--------------+-----------------+-----+-----------------+-----------
+            0 |               0 |  94 |               2 | VALIDATED
+            1 |               1 |  94 |               3 | VALIDATED
+            2 |               2 |  94 |               4 | VALIDATED
+          478 |             478 |  90 |             480 | VALIDATED
+          479 |             479 |  90 |             481 | VALIDATED
+          480 |             480 |  90 |             482 | VALIDATED
+(6 rows)
+
+                    conname                    |                                                                                                                                                                                                                                                                                                                  definition
+-----------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ flyway_schema_history_description_not_null    | NOT NULL description
+ flyway_schema_history_execution_time_not_null | NOT NULL execution_time
+ flyway_schema_history_installed_by_not_null   | NOT NULL installed_by
+ flyway_schema_history_installed_on_not_null   | NOT NULL installed_on
+ flyway_schema_history_installed_rank_not_null | NOT NULL installed_rank
+ flyway_schema_history_pk                      | PRIMARY KEY (installed_rank)
+ flyway_schema_history_script_not_null         | NOT NULL script
+ flyway_schema_history_success_not_null        | NOT NULL success
+ flyway_schema_history_type_not_null           | NOT NULL type
+ ck_mesure_bpm                                 | CHECK (((bpm > (0)::numeric) AND (bpm < 'Infinity'::numeric)))
+ ck_mesure_index                               | CHECK ((index_mesure >= 0))
+ ck_mesure_ligne                               | CHECK ((csv_line_number >= 2))
+ ck_mesure_temps                               | CHECK (((elapsed_seconds >= (0)::numeric) AND (elapsed_seconds < 'Infinity'::numeric)))
+ fk_mesure_seance                              | FOREIGN KEY (seance_id) REFERENCES seance(id)
+ mesure_bpm_not_null                           | NOT NULL bpm
+ mesure_csv_line_number_not_null               | NOT NULL csv_line_number
+ mesure_elapsed_seconds_not_null               | NOT NULL elapsed_seconds
+ mesure_id_not_null                            | NOT NULL id
+ mesure_index_mesure_not_null                  | NOT NULL index_mesure
+ mesure_pkey                                   | PRIMARY KEY (id)
+ mesure_qualite_not_null                       | NOT NULL qualite
+ mesure_seance_id_not_null                     | NOT NULL seance_id
+ uk_mesure_seance_index                        | UNIQUE (seance_id, index_mesure)
+ uk_mesure_seance_temps                        | UNIQUE (seance_id, elapsed_seconds)
+ ck_seance_import                              | CHECK ((((source)::text <> 'IMPORTED'::text) OR ((nom_fichier IS NOT NULL) AND (length((nom_fichier)::text) > 0) AND (csv_sha256 IS NOT NULL) AND ((csv_sha256)::text ~ '^[0-9a-f]{64}$'::text) AND (csv_content IS NOT NULL) AND (octet_length(csv_content) > 0) AND (bilan_import IS NOT NULL) AND (jsonb_typeof(bilan_import) = 'object'::text) AND (bilan_import @> '{"canProceed": true, "allRowsRead": true}'::jsonb) AND (nb_lignes_lues IS NOT NULL) AND (nb_lignes_rejetees IS NOT NULL) AND (nb_mesures IS NOT NULL) AND (nb_lignes_rejetees >= 0) AND (nb_mesures > 0) AND (nb_lignes_lues = (nb_lignes_rejetees + nb_mesures)))))
+ ck_seance_source                              | CHECK (((source)::text = ANY ((ARRAY['IMPORTED'::character varying, 'SIMULATED'::character varying])::text[])))
+ fk_seance_createur                            | FOREIGN KEY (createur_id) REFERENCES utilisateur(id)
+ seance_createur_id_not_null                   | NOT NULL createur_id
+ seance_date_creation_not_null                 | NOT NULL date_creation
+ seance_id_not_null                            | NOT NULL id
+ seance_pkey                                   | PRIMARY KEY (id)
+ seance_source_not_null                        | NOT NULL source
+ uk_seance_createur_csv                        | UNIQUE (createur_id, csv_sha256)
+ uk_utilisateur_login                          | UNIQUE (login)
+ utilisateur_actif_not_null                    | NOT NULL actif
+ utilisateur_id_not_null                       | NOT NULL id
+ utilisateur_login_not_null                    | NOT NULL login
+ utilisateur_nom_not_null                      | NOT NULL nom
+ utilisateur_password_hash_not_null            | NOT NULL password_hash
+ utilisateur_pkey                              | PRIMARY KEY (id)
+(40 rows)

@@ -198,7 +198,7 @@ public class CsvValidationService {
             }
         }
         if (reasons.isEmpty()) {
-            state.accepted.add(new ValidatedCsvRow(line, time, hr));
+            state.accepted.add(new ValidatedCsvRow(line, time, hr, state.read - 1));
         } else {
             state.reject(line, reasons);
         }

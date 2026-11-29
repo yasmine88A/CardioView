@@ -1,0 +1,32 @@
+{
+    "sha256": "27d43794cf2e7150db10e8bfe61d2bfdb26873a8f1629ffc5fbee5c9a4eb6ef5",
+    "source": "IMPORTED",
+    "fileName": "bidmc_01_Numerics.csv",
+    "rowsRead": 481,
+    "seanceId": 1,
+    "validation": {
+        "columns": [
+            "Time [s]",
+            "HR",
+            "PULSE",
+            "RESP",
+            "SpO2"
+        ],
+        "rowsRead": 481,
+        "warnings": [
+        ],
+        "canProceed": true,
+        "allRowsRead": true,
+        "rejectedRows": [
+        ],
+        "rowsAccepted": 481,
+        "rowsRejected": 0,
+        "blockingErrors": [
+        ]
+    },
+    "rowsRejected": 0,
+    "archiveSha256": "27d43794cf2e7150db10e8bfe61d2bfdb26873a8f1629ffc5fbee5c9a4eb6ef5",
+    "creatorActive": false,
+    "referenceSource": "https://physionet.org/files/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv",
+    "measurementCount": 481
+}

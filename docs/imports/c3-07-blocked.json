@@ -1,0 +1,34 @@
+{
+  "status" : "REJECTED",
+  "seanceId" : null,
+  "createurId" : null,
+  "fileName" : "c3-06-backwards.csv",
+  "sha256" : null,
+  "rowsInserted" : 0,
+  "validation" : {
+    "canProceed" : false,
+    "allRowsRead" : true,
+    "rowsRead" : 4,
+    "rowsAccepted" : 3,
+    "rowsRejected" : 1,
+    "columns" : [ "Time [s]", "HR" ],
+    "blockingErrors" : [ {
+      "code" : "BACKWARDS_TIME",
+      "line" : 4,
+      "column" : "Time [s]",
+      "message" : "Le temps revient avant un instant déjà rencontré ; le fichier entier est bloqué.",
+      "relatedLine" : 3
+    } ],
+    "rejectedRows" : [ {
+      "line" : 4,
+      "reasons" : [ {
+        "code" : "BACKWARDS_TIME",
+        "line" : 4,
+        "column" : "Time [s]",
+        "message" : "Le temps revient avant un instant déjà rencontré ; le fichier entier est bloqué.",
+        "relatedLine" : 3
+      } ]
+    } ],
+    "warnings" : [ ]
+  }
+}
