@@ -1,0 +1,38 @@
+{
+  "capturedAt": "2026-11-29T13:53:21.863Z",
+  "baseUrl": "http://127.0.0.1:5173",
+  "checks": [
+    {
+      "check": "Identifiants incorrects : message réel et mot de passe effacé",
+      "passed": true
+    },
+    {
+      "check": "Responsable connecté : rôle réel et accès à /importation",
+      "passed": true
+    },
+    {
+      "check": "Responsable : /suivi refusé par la garde React (page métier non implémentée)",
+      "passed": true
+    },
+    {
+      "check": "Déconnexion : retour à /connexion et confirmation",
+      "passed": true
+    },
+    {
+      "check": "Accès anonyme à /importation : redirection effective vers /connexion",
+      "passed": true
+    },
+    {
+      "check": "Opérateur connecté : rôle réel et accès à /importation",
+      "passed": true
+    },
+    {
+      "check": "Déconnexion dans un autre onglet : fermeture effective, retour à /connexion et message session expirée ou fermée",
+      "passed": true,
+      "scenario": "Fermeture par déconnexion externe ; pas une attente de 30 minutes"
+    }
+  ],
+  "consoleWarningsOrErrors": 0,
+  "realCsvSentFromBrowser": false,
+  "naturalExpirationCoveredBy": "AuthenticationHttpE2eTest, délai 5 secondes réservé au test"
+}

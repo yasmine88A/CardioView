@@ -1,0 +1,21 @@
+BEGIN
+ version |            description             | success
+---------+------------------------------------+---------
+ 1       | initialize schema                  | t
+ 2       | imported sessions and measurements | t
+ 3       | authentication roles               | t
+(3 rows)
+
+ id |       login        | actif | bcrypt |        roles
+----+--------------------+-------+--------+---------------------
+  1 | local-import-c3-07 | f     | t      | (aucun)
+  3 | demo-responsable   | t     | t      | RESPONSABLE_DONNEES
+  4 | demo-operateur     | t     | t      | OPERATEUR_SUIVI
+(3 rows)
+
+ id |  source  |      createur      |      nom_fichier      | mesures | index_uniques | temps_uniques
+----+----------+--------------------+-----------------------+---------+---------------+---------------
+  1 | IMPORTED | local-import-c3-07 | bidmc_01_Numerics.csv |     481 |           481 |           481
+(1 row)
+
+ROLLBACK

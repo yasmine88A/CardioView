@@ -111,4 +111,42 @@ messages 401/403/réseau, mots de passe non conservés, restauration, déconnexi
 non confirmée, anciens résultats asynchrones, rôles, redirections et cache navigateur.
 Le vrai navigateur a ensuite été utilisé avec les deux comptes locaux sur le vrai
 backend. Résultats, portée exacte de l'essai de session invalidée et captures :
-`docs/verification-C3-16.md`. C3-17 n'est pas commencée.
+`docs/verification-C3-16.md`.
+
+## Tests d'authentification et d'autorisations C3-17
+
+`AuthenticationHttpE2eTest` complète les tests C3-15 par 13 cas avec un vrai
+Tomcat sur port aléatoire, le client HTTP Java et PostgreSQL éphémère. Les
+comptes et CSV sont construits pour les tests, sans utiliser les secrets locaux.
+Les 59 contrôles de statut HTTP publiés sont inclus dans ces 13 cas, eux-mêmes
+inclus dans les 98 tests backend ; ils ne sont pas comptés une seconde fois.
+
+Une fixture `@TestConfiguration` réduit à cinq secondes le délai des seules
+sessions du cas d'expiration. Il attend réellement 6,2 secondes sans requête et
+vérifie le 401 du serveur. Il n'appelle pas logout pour simuler une expiration.
+Les autres sessions conservent les 1 800 secondes habituelles, vérifiées aussi.
+Le nettoyage refuse toute base dont le nom n'est pas `cardioview_test_c3_07`.
+
+```powershell
+docker compose --profile test up -d --wait postgres-test
+. .\scripts\Use-Java21.ps1
+$cardioCsvPath = (Resolve-Path 'data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv').Path
+$cardioEvidence = Join-Path (Get-Location) 'docs/security/c3-17-http-e2e.json'
+mvn -B -o -pl backend verify '-Dcardioview.integration=true' "-Dcardioview.csv=$cardioCsvPath" "-Dcardioview.securityEvidence=$cardioEvidence"
+docker compose --profile test stop postgres-test
+npm --prefix frontend test
+```
+
+Le mode Maven `-o` convient aux dépendances déjà présentes sur ce poste. Lors
+d'une première installation, l'omettre pour télécharger les dépendances.
+La propriété de preuve est facultative ; sa destination doit être sous
+`docs/security` dans le projet. Aucun jeton, cookie ou mot de passe n'y est écrit.
+
+Les suites frontend existantes ont été réexécutées : 59 tests Node et 15 tests
+React. Le navigateur a servi à vérifier les deux rôles, la connexion invalide,
+les routes protégées et la fermeture entre onglets. Le test d'expiration
+naturelle relève du serveur HTTP de test, pas d'une attente de trente minutes
+dans le navigateur. Les vraies autorisations d'abonnement WebSocket restent à
+tester après implémentation des canaux.
+
+Résultats exécutés, portée des contrôles et captures : `docs/verification-C3-17.md`.

@@ -1,0 +1,331 @@
+{
+  "checks" : [ {
+    "case" : "login RESPONSABLE_DONNEES",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "login OPERATEUR_SUIVI",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "owner creates session RESPONSABLE_DONNEES",
+    "expected" : 201,
+    "passed" : true,
+    "actual" : 201
+  }, {
+    "case" : "foreign session denied RESPONSABLE_DONNEES",
+    "expected" : 403,
+    "passed" : true,
+    "actual" : 403
+  }, {
+    "case" : "unknown session denied RESPONSABLE_DONNEES",
+    "expected" : 403,
+    "passed" : true,
+    "actual" : 403
+  }, {
+    "case" : "login OPERATEUR_SUIVI",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "login RESPONSABLE_DONNEES",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "owner creates session OPERATEUR_SUIVI",
+    "expected" : 201,
+    "passed" : true,
+    "actual" : 201
+  }, {
+    "case" : "foreign session denied OPERATEUR_SUIVI",
+    "expected" : 403,
+    "passed" : true,
+    "actual" : 403
+  }, {
+    "case" : "unknown session denied OPERATEUR_SUIVI",
+    "expected" : 403,
+    "passed" : true,
+    "actual" : 403
+  }, {
+    "case" : "anonymous profile RESPONSABLE_DONNEES",
+    "expected" : 401,
+    "passed" : true,
+    "actual" : 401
+  }, {
+    "case" : "anonymous import with valid CSRF RESPONSABLE_DONNEES",
+    "expected" : 401,
+    "passed" : true,
+    "actual" : 401
+  }, {
+    "case" : "login RESPONSABLE_DONNEES",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "unimplemented operation remains closed RESPONSABLE_DONNEES",
+    "expected" : 403,
+    "passed" : true,
+    "actual" : 403
+  }, {
+    "case" : "actuator internals remain private RESPONSABLE_DONNEES",
+    "expected" : 403,
+    "passed" : true,
+    "actual" : 403
+  }, {
+    "case" : "anonymous profile OPERATEUR_SUIVI",
+    "expected" : 401,
+    "passed" : true,
+    "actual" : 401
+  }, {
+    "case" : "anonymous import with valid CSRF OPERATEUR_SUIVI",
+    "expected" : 401,
+    "passed" : true,
+    "actual" : 401
+  }, {
+    "case" : "login OPERATEUR_SUIVI",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "unimplemented operation remains closed OPERATEUR_SUIVI",
+    "expected" : 403,
+    "passed" : true,
+    "actual" : 403
+  }, {
+    "case" : "actuator internals remain private OPERATEUR_SUIVI",
+    "expected" : 403,
+    "passed" : true,
+    "actual" : 403
+  }, {
+    "case" : "login without CSRF",
+    "expected" : 403,
+    "passed" : true,
+    "actual" : 403
+  }, {
+    "case" : "login with invalid CSRF",
+    "expected" : 403,
+    "passed" : true,
+    "actual" : 403
+  }, {
+    "case" : "login with valid CSRF",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "import without CSRF",
+    "expected" : 403,
+    "passed" : true,
+    "actual" : 403
+  }, {
+    "case" : "import with pre-login CSRF",
+    "expected" : 403,
+    "passed" : true,
+    "actual" : 403
+  }, {
+    "case" : "import with invalid CSRF",
+    "expected" : 403,
+    "passed" : true,
+    "actual" : 403
+  }, {
+    "case" : "logout without CSRF",
+    "expected" : 403,
+    "passed" : true,
+    "actual" : 403
+  }, {
+    "case" : "profile retained after refused logout",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "incorrect password",
+    "expected" : 401,
+    "passed" : true,
+    "actual" : 401
+  }, {
+    "case" : "profile after incorrect password",
+    "expected" : 401,
+    "passed" : true,
+    "actual" : 401
+  }, {
+    "case" : "unknown account",
+    "expected" : 401,
+    "passed" : true,
+    "actual" : 401
+  }, {
+    "case" : "inactive account",
+    "expected" : 401,
+    "passed" : true,
+    "actual" : 401
+  }, {
+    "case" : "login OPERATEUR_SUIVI",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "revoked roles close existing session",
+    "expected" : 401,
+    "passed" : true,
+    "actual" : 401
+  }, {
+    "case" : "revoked account cannot reconnect",
+    "expected" : 401,
+    "passed" : true,
+    "actual" : 401
+  }, {
+    "case" : "login OPERATEUR_SUIVI",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "GET cannot log out",
+    "expected" : 403,
+    "passed" : true,
+    "actual" : 403
+  }, {
+    "case" : "profile before valid logout",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "valid POST logout",
+    "expected" : 204,
+    "passed" : true,
+    "actual" : 204
+  }, {
+    "case" : "profile after logout",
+    "expected" : 401,
+    "passed" : true,
+    "actual" : 401
+  }, {
+    "case" : "old cookie replay refused",
+    "expected" : 401,
+    "passed" : true,
+    "actual" : 401
+  }, {
+    "case" : "valid login and profile RESPONSABLE_DONNEES",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "restored profile RESPONSABLE_DONNEES",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "valid login and profile OPERATEUR_SUIVI",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "restored profile OPERATEUR_SUIVI",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "login RESPONSABLE_DONNEES",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "real multipart import RESPONSABLE_DONNEES",
+    "expected" : 201,
+    "passed" : true,
+    "actual" : 201
+  }, {
+    "case" : "own stored report RESPONSABLE_DONNEES",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "reimport without new measurements RESPONSABLE_DONNEES",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "blocked CSV RESPONSABLE_DONNEES",
+    "expected" : 422,
+    "passed" : true,
+    "actual" : 422
+  }, {
+    "case" : "login OPERATEUR_SUIVI",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "real multipart import OPERATEUR_SUIVI",
+    "expected" : 201,
+    "passed" : true,
+    "actual" : 201
+  }, {
+    "case" : "own stored report OPERATEUR_SUIVI",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "reimport without new measurements OPERATEUR_SUIVI",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "blocked CSV OPERATEUR_SUIVI",
+    "expected" : 422,
+    "passed" : true,
+    "actual" : 422
+  }, {
+    "case" : "login OPERATEUR_SUIVI",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "profile before idle period",
+    "expected" : 200,
+    "passed" : true,
+    "actual" : 200
+  }, {
+    "case" : "real idle expiration",
+    "expected" : 401,
+    "passed" : true,
+    "actual" : 401
+  }, {
+    "case" : "fresh CSRF does not authenticate expired import",
+    "expected" : 401,
+    "passed" : true,
+    "actual" : 401
+  } ],
+  "webSocketChannels" : "not implemented; subscription tests deferred",
+  "database" : "cardioview_test_c3_07",
+  "observations" : [ {
+    "httpOnly" : true,
+    "case" : "cookies RESPONSABLE_DONNEES",
+    "sessionIdRotated" : true,
+    "sameSiteLax" : true,
+    "normalMaxInactiveSeconds" : 1800
+  }, {
+    "httpOnly" : true,
+    "case" : "cookies OPERATEUR_SUIVI",
+    "sessionIdRotated" : true,
+    "sameSiteLax" : true,
+    "normalMaxInactiveSeconds" : 1800
+  }, {
+    "case" : "stored data RESPONSABLE_DONNEES",
+    "clientCreatorIgnored" : true,
+    "sessions" : 1,
+    "measurements" : 2
+  }, {
+    "case" : "stored data OPERATEUR_SUIVI",
+    "clientCreatorIgnored" : true,
+    "sessions" : 1,
+    "measurements" : 2
+  }, {
+    "idleMillis" : 6204,
+    "logoutUsed" : false,
+    "case" : "natural server idle expiration",
+    "requestsDuringIdle" : 0,
+    "applicationTimeoutChanged" : false,
+    "testMaxInactiveSeconds" : 5
+  } ],
+  "transport" : "real HTTP / embedded Tomcat"
+}
