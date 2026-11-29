@@ -2,10 +2,24 @@
 
 PFA de Yasmine ANWAR et Fadwa ZARII — EMSI Casablanca Centre, 2026–2027.
 
-**Section 3.1, C3-05 à C3-08 et C3-15 validées par Yasmine. Livraison en attente
-de validation : C3-16, authentification React.** Les pages React sont protégées
-et utilisent la session/CSRF du backend. Les tâches C3-09 et C3-17 restent hors
-de cette livraison ; le bouton d'envoi CSV attend son raccordement.
+**Section 3.1, C3-05 à C3-08 et C3-15 à C3-17 validées par Yasmine.**
+Les pages React utilisent la session/CSRF du backend. Les autres fonctionnalités
+restent hors de cette livraison ; le bouton d'envoi CSV attend son raccordement.
+
+## C3-17 : contrôles de sécurité
+
+Vérification du 29 novembre 2026 : **98 tests backend et 74 tests frontend**
+réussis, sans échec ni test ignoré. Treize nouveaux cas utilisent un vrai serveur
+HTTP et PostgreSQL éphémère : imports pour les deux rôles, propriétaire imposé
+par la session, accès étrangers refusés, cookies, CSRF, déconnexion et expiration
+naturelle après inactivité. Le délai de cinq secondes est réservé au test
+d'expiration ; l'application conserve ses trente minutes habituelles.
+
+Les comptes locaux ont aussi été testés directement, via le proxy Vite et dans
+le navigateur. La séance historique et ses 481 mesures sont conservées.
+**Les abonnements WebSocket restent à tester lorsque les canaux seront implémentés.**
+Matrice des droits, résultats, commandes et captures réelles :
+[vérification C3-17](docs/verification-C3-17.md).
 
 ## C3-16 : connexion React
 

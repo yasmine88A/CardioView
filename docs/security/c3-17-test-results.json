@@ -1,0 +1,103 @@
+{
+  "task": "C3-17",
+  "capturedAt": "2026-11-29T13:54:31.3217147Z",
+  "backend": {
+    "runner": "Maven Surefire",
+    "build": "SUCCESS",
+    "tests": 98.0,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "name": "ma.emsi.cardioview.backend.auth.AuthenticationHttpE2eTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 51.839
+      },
+      {
+        "name": "ma.emsi.cardioview.backend.auth.AuthenticationIntegrationTest",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 30.436
+      },
+      {
+        "name": "ma.emsi.cardioview.backend.auth.PasswordEncodingTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 3.562
+      },
+      {
+        "name": "ma.emsi.cardioview.backend.BootstrapTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 5.472
+      },
+      {
+        "name": "ma.emsi.cardioview.backend.csv.CsvReferenceFileTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.069
+      },
+      {
+        "name": "ma.emsi.cardioview.backend.csv.CsvValidationCliTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.231
+      },
+      {
+        "name": "ma.emsi.cardioview.backend.csv.CsvValidationServiceTest",
+        "tests": 31,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.206
+      },
+      {
+        "name": "ma.emsi.cardioview.backend.importation.CsvImportIntegrationTest",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 9.015
+      },
+      {
+        "name": "ma.emsi.cardioview.backend.importation.CsvImportServiceTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.122
+      }
+    ]
+  },
+  "frontend": {
+    "nodeTests": 59,
+    "reactTests": 15,
+    "total": 74,
+    "failures": 0,
+    "skipped": 0,
+    "output": "c3-17-frontend-tests.txt"
+  },
+  "httpEvidence": {
+    "junitCasesIncludedInBackendTotal": 13,
+    "statusChecks": 59,
+    "allPassed": true,
+    "output": "c3-17-http-e2e.json"
+  },
+  "totalAutomatedTests": 172,
+  "websocketSubscriptions": "DEFERRED: channels not implemented",
+  "mainDatabaseWrittenByTests": false
+}

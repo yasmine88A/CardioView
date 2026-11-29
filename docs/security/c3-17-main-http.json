@@ -1,0 +1,32 @@
+[
+  {
+    "login": "demo-responsable",
+    "role": "RESPONSABLE_DONNEES",
+    "validLogin": 200,
+    "invalidLogin": 401,
+    "anonymousProfile": 401,
+    "missingCsrf": 403,
+    "previousCsrfAfterLogin": 403,
+    "otherOwnerBilan": 403,
+    "logout": 204,
+    "oldSessionAfterLogout": 401,
+    "sessionIdRotated": true,
+    "httpOnly": true,
+    "sameSiteLax": true
+  },
+  {
+    "login": "demo-operateur",
+    "role": "OPERATEUR_SUIVI",
+    "validLogin": 200,
+    "invalidLogin": 401,
+    "anonymousProfile": 401,
+    "missingCsrf": 403,
+    "previousCsrfAfterLogin": 403,
+    "otherOwnerBilan": 403,
+    "logout": 204,
+    "oldSessionAfterLogout": 401,
+    "sessionIdRotated": true,
+    "httpOnly": true,
+    "sameSiteLax": true
+  }
+]
