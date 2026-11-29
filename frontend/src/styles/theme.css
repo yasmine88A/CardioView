@@ -1,0 +1,70 @@
+:root {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #282630;
+  background: #f6f6f9;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --bordeaux: #8f123f;
+  --bordeaux-dark: #640d2d;
+  --rose: #f8eaf0;
+  --border: #e2e1e8;
+  --muted: #605b69;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+a { color: var(--bordeaux); }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { font: inherit; }
+button:focus-visible, a:focus-visible { outline: 3px solid #b23e6b; outline-offset: 4px; }
+.app-shell { min-height: 100vh; display: grid; grid-template: 76px 1fr / 232px 1fr; }
+.topbar { grid-column: 1 / -1; background: white; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 26px; padding: 0 32px; }
+.brand { text-decoration: none; color: var(--bordeaux); font-size: 1.4rem; font-weight: 750; display: flex; align-items: center; gap: 10px; }
+.brand svg { width: 30px; height: 30px; }
+.topbar-description { border-left: 1px solid var(--border); padding-left: 26px; font-size: .9rem; color: var(--muted); }
+.stage-label { margin-left: auto; padding: 8px 12px; border-radius: 6px; color: var(--bordeaux); background: var(--rose); font-size: .875rem; font-weight: 600; }
+.sidebar { position: relative; border-right: 1px solid var(--border); padding: 32px 16px 150px; background: #f0f0f5; }
+.nav-label { margin: 0 16px 16px; color: var(--muted); font-size: .78rem; letter-spacing: .09em; }
+.nav-current { display: block; color: white; background: var(--bordeaux); padding: 13px 16px; border-radius: 6px; text-decoration: none; font-size: .95rem; }
+.sidebar-note { position: absolute; bottom: 30px; left: 32px; display: flex; flex-direction: column; gap: 6px; font-size: .875rem; color: var(--muted); }
+.sidebar-note strong { color: #45404d; }
+main { padding: 42px clamp(24px, 4vw, 64px); max-width: 1440px; width: 100%; }
+.eyebrow { color: var(--bordeaux); letter-spacing: .11em; font-size: .8rem; font-weight: 700; margin: 0 0 12px; }
+h1 { margin: 0 0 12px; color: var(--bordeaux-dark); font-size: clamp(1.7rem, 2.5vw, 2.2rem); font-weight: 700; letter-spacing: -.025em; }
+.page-intro > p:last-child { color: var(--muted); line-height: 1.6; margin: 0; max-width: 730px; }
+.welcome-panel { margin: 30px 0 24px; background: var(--bordeaux); border-radius: 10px; color: white; padding: 30px 34px; display: flex; align-items: center; justify-content: space-between; gap: 25px; }
+.outline-label { color: #ffe5ef; font-size: .75rem; font-weight: 600; letter-spacing: .1em; }
+.welcome-panel h2 { margin: 14px 0 10px; font-size: 1.55rem; }
+.welcome-panel p { margin: 0; color: #fce2ed; line-height: 1.6; max-width: 560px; }
+.step-mark { font-size: 3.5rem; font-weight: 300; color: #f2cada; padding: 0 12px; }
+.component-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.panel { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 24px; }
+.panel h2 { margin: 0 0 10px; font-size: 1.05rem; color: var(--bordeaux); }
+.component p { font-size: .9rem; margin: 6px 0 0; color: var(--muted); line-height: 1.5; }
+.component .stack { font-weight: 600; color: #39333f; }
+.connection-panel { margin-top: 24px; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.connection { margin: 0 0 8px; font-weight: 600; }
+.connection.up { color: #28653c; }
+.connection.down { color: var(--bordeaux); }
+.secondary { color: var(--muted); font-size: .875rem; line-height: 1.5; margin: 0; }
+button { cursor: pointer; border: 1px solid var(--bordeaux); border-radius: 5px; background: white; color: var(--bordeaux); padding: 10px 16px; font-size: .9rem; white-space: nowrap; }
+button:hover { background: var(--rose); }
+button:disabled { opacity: .6; cursor: wait; }
+.scope-note { color: var(--muted); font-size: .875rem; line-height: 1.6; margin-top: 24px; }
+@media (max-width: 900px) {
+  .app-shell { grid-template-columns: 180px 1fr; }
+  .topbar-description { display: none; }
+  .connection-panel { align-items: flex-start; flex-direction: column; }
+  .sidebar-note { left: 24px; font-size: .8rem; }
+}
+@media (max-width: 620px) {
+  .app-shell { display: block; }
+  .topbar { min-height: 76px; padding: 16px 20px; gap: 12px; flex-wrap: wrap; }
+  .stage-label { font-size: .8rem; }
+  .sidebar { padding: 12px 20px; border-bottom: 1px solid var(--border); border-right: 0; }
+  .nav-label, .sidebar-note { display: none; }
+  .nav-current { display: inline-block; padding: 9px 16px; }
+  main { padding: 30px 20px; }
+  .welcome-panel { padding: 26px; }
+  .step-mark { display: none; }
+  .component-grid { grid-template-columns: 1fr; }
+}

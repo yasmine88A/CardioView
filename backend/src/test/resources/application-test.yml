@@ -1,0 +1,7 @@
+# Tests de démarrage HTTP/sécurité uniquement : ils ne prouvent pas l'accès à PostgreSQL.
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+      - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration

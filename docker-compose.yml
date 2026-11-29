@@ -1,0 +1,22 @@
+# Section 3.1 : PostgreSQL uniquement. Orchestration complète après le premier parcours.
+name: cardioview
+services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cardioview}
+      POSTGRES_USER: ${POSTGRES_USER:-cardioview}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Exécuter scripts/Initialize-Dev.ps1}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
