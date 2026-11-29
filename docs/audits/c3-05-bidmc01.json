@@ -1,0 +1,179 @@
+{
+  "task": "C3-05",
+  "audit_format_version": 1,
+  "source": {
+    "file_name": "bidmc_01_Numerics.csv",
+    "bytes": 7644,
+    "sha256": "27d43794cf2e7150db10e8bfe61d2bfdb26873a8f1629ffc5fbee5c9a4eb6ef5",
+    "checksum_verification": {
+      "manifest": "SHA256SUMS.txt",
+      "entry": "bidmc_csv/bidmc_01_Numerics.csv",
+      "matches": true
+    }
+  },
+  "columns": {
+    "original": [
+      "Time [s]",
+      " HR",
+      " PULSE",
+      " RESP",
+      " SpO2"
+    ],
+    "normalized_names": [
+      "Time [s]",
+      "HR",
+      "PULSE",
+      "RESP",
+      "SpO2"
+    ],
+    "selected_time": "Time [s]",
+    "selected_hr": "HR",
+    "ignored": [
+      "PULSE",
+      "RESP",
+      "SpO2"
+    ]
+  },
+  "rows": {
+    "read": 481,
+    "structural_errors": 0,
+    "numeric_time_and_hr": 481
+  },
+  "time": {
+    "numeric": 481,
+    "missing": 0,
+    "non_numeric": 0,
+    "non_finite": 0,
+    "unique_instants": 481,
+    "first_seconds": 0.0,
+    "last_seconds": 480.0,
+    "span_seconds": 480.0,
+    "expected_interval_seconds": 1.0,
+    "positive_steps": {
+      "1": 480
+    },
+    "duplicates": 0,
+    "backwards_transitions": 0,
+    "unexpected_positive_steps": 0,
+    "all_on_expected_grid": true,
+    "expected_grid_points": 481,
+    "missing_grid_points": 0,
+    "gaps": []
+  },
+  "hr": {
+    "numeric": 481,
+    "missing": 0,
+    "non_numeric": 0,
+    "non_finite": 0,
+    "minimum_bpm": 88.0,
+    "maximum_bpm": 95.0,
+    "mean_bpm": 91.31808731808732
+  },
+  "samples": {
+    "first": [
+      {
+        "line": 2,
+        "cells": [
+          "0",
+          "94",
+          "93",
+          "25",
+          "97"
+        ]
+      },
+      {
+        "line": 3,
+        "cells": [
+          "1",
+          "94",
+          "93",
+          "25",
+          "97"
+        ]
+      },
+      {
+        "line": 4,
+        "cells": [
+          "2",
+          "94",
+          "93",
+          "25",
+          "97"
+        ]
+      },
+      {
+        "line": 5,
+        "cells": [
+          "3",
+          "92",
+          "93",
+          "26",
+          "97"
+        ]
+      },
+      {
+        "line": 6,
+        "cells": [
+          "4",
+          "93",
+          "93",
+          "26",
+          "97"
+        ]
+      }
+    ],
+    "last": [
+      {
+        "line": 478,
+        "cells": [
+          "476",
+          "90",
+          "90",
+          "21",
+          "96"
+        ]
+      },
+      {
+        "line": 479,
+        "cells": [
+          "477",
+          "90",
+          "90",
+          "21",
+          "96"
+        ]
+      },
+      {
+        "line": 480,
+        "cells": [
+          "478",
+          "90",
+          "90",
+          "21",
+          "96"
+        ]
+      },
+      {
+        "line": 481,
+        "cells": [
+          "479",
+          "90",
+          "90",
+          "20",
+          "96"
+        ]
+      },
+      {
+        "line": 482,
+        "cells": [
+          "480",
+          "90",
+          "90",
+          "20",
+          "96"
+        ]
+      }
+    ]
+  },
+  "issues": []
+}
