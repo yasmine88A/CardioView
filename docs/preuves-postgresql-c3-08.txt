@@ -1,0 +1,43 @@
+BEGIN
+   Schéma   | Table métier
+------------+--------------
+ cardioview | mesure
+ cardioview | seance
+ cardioview | utilisateur
+(3 rows)
+
+ Version |             Migration              | Réussite
+---------+------------------------------------+----------
+ 1       | initialize schema                  | t
+ 2       | imported sessions and measurements | t
+(2 rows)
+
+   Clé étrangère    | Table enfant | Table parent |                       Relation
+--------------------+--------------+--------------+------------------------------------------------------
+ fk_mesure_seance   | mesure       | seance       | FOREIGN KEY (seance_id) REFERENCES seance(id)
+ fk_seance_createur | seance       | utilisateur  | FOREIGN KEY (createur_id) REFERENCES utilisateur(id)
+(2 rows)
+
+ Séance |  Source  |        Fichier        |      Créateur      | Lignes lues | Rejetées | Mesures
+--------+----------+-----------------------+--------------------+-------------+----------+---------
+      1 | IMPORTED | bidmc_01_Numerics.csv | local-import-c3-07 |         481 |        0 |     481
+(1 row)
+
+ Index source | Temps (s) | HR (bpm) | Ligne CSV | Qualité technique
+--------------+-----------+----------+-----------+-------------------
+            0 |         0 |       94 |         2 | VALIDATED
+            1 |         1 |       94 |         3 | VALIDATED
+            2 |         2 |       94 |         4 | VALIDATED
+            3 |         3 |       92 |         5 | VALIDATED
+            4 |         4 |       93 |         6 | VALIDATED
+          478 |       478 |       90 |       480 | VALIDATED
+          479 |       479 |       90 |       481 | VALIDATED
+          480 |       480 |       90 |       482 | VALIDATED
+(8 rows)
+
+ Mesures | Index uniques | Temps uniques | Début (s) | Fin (s)
+---------+---------------+---------------+-----------+---------
+     481 |           481 |           481 |         0 |     480
+(1 row)
+
+ROLLBACK

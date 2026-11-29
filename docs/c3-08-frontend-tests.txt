@@ -1,0 +1,204 @@
+
+> cardioview-frontend@0.1.0 test
+> node --test
+
+TAP version 13
+# Subtest: CSV cité, BOM et CRLF : champs et noms normalisés, HR distincte de PULSE
+ok 1 - CSV cité, BOM et CRLF : champs et noms normalisés, HR distincte de PULSE
+  ---
+  duration_ms: 16.9584
+  ...
+# Subtest: les décimales originales ne sont ni arrondies ni réécrites
+ok 2 - les décimales originales ne sont ni arrondies ni réécrites
+  ---
+  duration_ms: 1.6598
+  ...
+# Subtest: la fin de ligne terminale est retirée, une vraie ligne vide est conservée
+ok 3 - la fin de ligne terminale est retirée, une vraie ligne vide est conservée
+  ---
+  duration_ms: 0.8395
+  ...
+# Subtest: le nombre de champs incorrect reste visible au lieu de supprimer la ligne
+ok 4 - le nombre de champs incorrect reste visible au lieu de supprimer la ligne
+  ---
+  duration_ms: 1.2983
+  ...
+# Subtest: colonnes manquantes : aucun remplacement de HR par PULSE ou PR
+ok 5 - colonnes manquantes : aucun remplacement de HR par PULSE ou PR
+  ---
+  duration_ms: 0.923
+  ...
+# Subtest: une association alternative permet seulement l’aperçu
+ok 6 - une association alternative permet seulement l’aperçu
+  ---
+  duration_ms: 2.0185
+  ...
+# Subtest: valeurs absentes et non numériques signalées sans interpolation
+ok 7 - valeurs absentes et non numériques signalées sans interpolation
+  ---
+  duration_ms: 0.917
+  ...
+# Subtest: l’aperçu est limité aux cinq premières lignes réelles
+ok 8 - l’aperçu est limité aux cinq premières lignes réelles
+  ---
+  duration_ms: 1.7062
+  ...
+# Subtest: CSV refusé : vide
+ok 9 - CSV refusé : vide
+  ---
+  duration_ms: 1.4563
+  ...
+# Subtest: CSV refusé : sans données
+ok 10 - CSV refusé : sans données
+  ---
+  duration_ms: 1.0458
+  ...
+# Subtest: CSV refusé : séparateur point-virgule
+ok 11 - CSV refusé : séparateur point-virgule
+  ---
+  duration_ms: 0.9356
+  ...
+# Subtest: CSV refusé : nom vide
+ok 12 - CSV refusé : nom vide
+  ---
+  duration_ms: 0.5798
+  ...
+# Subtest: CSV refusé : doublon de noms
+ok 13 - CSV refusé : doublon de noms
+  ---
+  duration_ms: 1.7869
+  ...
+# Subtest: CSV refusé : guillemets incomplets
+ok 14 - CSV refusé : guillemets incomplets
+  ---
+  duration_ms: 2.5526
+  ...
+# Subtest: limites de lignes et de colonnes contrôlées avant l’aperçu
+ok 15 - limites de lignes et de colonnes contrôlées avant l’aperçu
+  ---
+  duration_ms: 193.4852
+  ...
+# Subtest: extension, taille et UTF-8 invalide refusés
+ok 16 - extension, taille et UTF-8 invalide refusés
+  ---
+  duration_ms: 3.5462
+  ...
+# Subtest: une empreinte est calculée sur les octets originaux du fichier
+ok 17 - une empreinte est calculée sur les octets originaux du fichier
+  ---
+  duration_ms: 127.7914
+  ...
+# Subtest: reçu réel C3-07 : 481 mesures, séance 1 et empreinte concordante
+ok 18 - reçu réel C3-07 : 481 mesures, séance 1 et empreinte concordante
+  ---
+  duration_ms: 3.2805
+  ...
+# Subtest: reçu réel de réimport : aucune nouvelle insertion
+ok 19 - reçu réel de réimport : aucune nouvelle insertion
+  ---
+  duration_ms: 1.461
+  ...
+# Subtest: bilan réel C3-06 : motifs, avertissement et association non vérifiée
+ok 20 - bilan réel C3-06 : motifs, avertissement et association non vérifiée
+  ---
+  duration_ms: 13.5367
+  ...
+# Subtest: reçu réel bloqué : trois candidates ne signifient aucune insertion
+ok 21 - reçu réel bloqué : trois candidates ne signifient aucune insertion
+  ---
+  duration_ms: 1.1174
+  ...
+# Subtest: rapport d’un autre CSV refusé même si son nom est identique
+ok 22 - rapport d’un autre CSV refusé même si son nom est identique
+  ---
+  duration_ms: 0.9101
+  ...
+# Subtest: un reçu sans CSV correspondant est refusé
+ok 23 - un reçu sans CSV correspondant est refusé
+  ---
+  duration_ms: 0.6208
+  ...
+# Subtest: reçu avec empreinte concordante mais compte ou colonnes incompatibles refusé
+ok 24 - reçu avec empreinte concordante mais compte ou colonnes incompatibles refusé
+  ---
+  duration_ms: 3.503
+  ...
+# Subtest: rapport incohérent refusé : somme des compteurs
+ok 25 - rapport incohérent refusé : somme des compteurs
+  ---
+  duration_ms: 1.1841
+  ...
+# Subtest: rapport incohérent refusé : compteur négatif
+ok 26 - rapport incohérent refusé : compteur négatif
+  ---
+  duration_ms: 0.5274
+  ...
+# Subtest: rapport incohérent refusé : nombre non entier
+ok 27 - rapport incohérent refusé : nombre non entier
+  ---
+  duration_ms: 0.593
+  ...
+# Subtest: rapport incohérent refusé : insertions incohérentes
+ok 28 - rapport incohérent refusé : insertions incohérentes
+  ---
+  duration_ms: 0.4124
+  ...
+# Subtest: rapport incohérent refusé : statut inconnu
+ok 29 - rapport incohérent refusé : statut inconnu
+  ---
+  duration_ms: 0.6575
+  ...
+# Subtest: rapport incohérent refusé : empreinte absente sur succès
+ok 30 - rapport incohérent refusé : empreinte absente sur succès
+  ---
+  duration_ms: 1.9121
+  ...
+# Subtest: rapport incohérent refusé : séance absente sur succès
+ok 31 - rapport incohérent refusé : séance absente sur succès
+  ---
+  duration_ms: 0.6444
+  ...
+# Subtest: rapport incohérent refusé : lecture incomplète sur succès
+ok 32 - rapport incohérent refusé : lecture incomplète sur succès
+  ---
+  duration_ms: 0.8518
+  ...
+# Subtest: rapport incohérent refusé : rejets manquants
+ok 33 - rapport incohérent refusé : rejets manquants
+  ---
+  duration_ms: 0.7442
+  ...
+# Subtest: rapport incohérent refusé : erreur bloquante sur succès
+ok 34 - rapport incohérent refusé : erreur bloquante sur succès
+  ---
+  duration_ms: 0.4634
+  ...
+# Subtest: JSON malformé et structures étrangères refusés
+ok 35 - JSON malformé et structures étrangères refusés
+  ---
+  duration_ms: 0.7206
+  ...
+# Subtest: lignes rejetées répétées ou motif sans structure refusés
+ok 36 - lignes rejetées répétées ou motif sans structure refusés
+  ---
+  duration_ms: 1.3174
+  ...
+# Subtest: lecture du JSON : format et taille contrôlés, nom et reçu conservés
+ok 37 - lecture du JSON : format et taille contrôlés, nom et reçu conservés
+  ---
+  duration_ms: 1.9957
+  ...
+# Subtest: source BIDMC locale réelle : aperçu HR, 481 lignes et liaison au reçu historique
+ok 38 - source BIDMC locale réelle : aperçu HR, 481 lignes et liaison au reçu historique
+  ---
+  duration_ms: 46.7538
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 989.3911

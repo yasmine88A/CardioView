@@ -2,11 +2,43 @@
 
 PFA de Yasmine ANWAR et Fadwa ZARII — EMSI Casablanca Centre, 2026–2027.
 
-**Section 3.1, C3-05 et C3-06 validées par Yasmine. Livraison en attente de validation :
-C3-07, import transactionnel PostgreSQL.** Le dépôt contient le socle, l'audit,
-le validateur Java et la persistance des séances importées. L'interface d'import
-C3-08, l'authentification, les routes métier, le suivi, la simulation et les modèles
-restent à réaliser.
+**Section 3.1 et C3-05 à C3-07 validées par Yasmine. Livraison en attente de validation :
+C3-08, interface React d'import CSV.** Le dépôt contient le socle, l'audit,
+le validateur Java, la persistance des séances importées et l'écran local d'import.
+Les API HTTP de validation/import et l'authentification manquent encore ; le
+bouton d'envoi reste désactivé. Le suivi, la simulation et les modèles attendent
+leurs tâches.
+
+## C3-08 : sélectionner un CSV, consulter l'aperçu et un bilan existant
+
+Ouvrir **<http://127.0.0.1:5173/importation>** avec Vite et le backend démarrés.
+Le formulaire suit la maquette bordeaux : fichier et colonnes à gauche, bilan à
+droite, aperçu en dessous. Le navigateur lit les octets du CSV, conserve les
+valeurs textuelles originales et propose `Time [s]` / `HR` si ces colonnes existent.
+Il n'assimile jamais PULSE/PR à HR et n'envoie aucun fichier au serveur.
+
+Pour consulter les résultats déjà produits par Java :
+
+1. Choisir `data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv`.
+2. Cliquer sur **Lire un bilan JSON du backend**, puis choisir
+   `docs/imports/c3-07-bidmc01.json`.
+3. Vérifier l'aperçu et le reçu historique : SHA-256 concordant, séance 1,
+   481 lignes lues / 481 candidates valides / 0 rejet. Ce n'est pas un nouvel import.
+
+Les bilans sans empreinte sont explicitement signalés comme sans lien vérifiable
+avec le CSV sélectionné. Changer le fichier ou les colonnes efface le bilan affiché. Une
+association de colonnes différente des noms canoniques permet seulement l'aperçu :
+le backend actuel ne possède pas de contrat HTTP de correspondance des colonnes.
+
+```powershell
+npm --prefix frontend test
+npm --prefix frontend run build
+```
+
+Le code est expliqué dans [la vérification C3-08](docs/verification-C3-08.md).
+Les [instructions pgAdmin](docs/captures-postgresql-pfa.md) et les
+[requêtes de captures](database/captures-pfa.sql) permettent de montrer les vraies
+tables, relations et 481 mesures de C3-07 sans modifier PostgreSQL.
 
 ## C3-07 : enregistrer une séance et ses mesures
 
@@ -84,7 +116,7 @@ Livrables : [bilan réel](docs/validation/c3-06-bidmc01.json),
 [exemple construit avec rejets](docs/validation/c3-06-mixed.json),
 [exemple construit bloqué](docs/validation/c3-06-backwards.json),
 [code expliqué et vérifications C3-06](docs/verification-C3-06.md).
-Le formulaire React reste réservé à C3-08 et les routes métier restent fermées.
+Le formulaire React est décrit en C3-08 ci-dessus ; les routes métier restent fermées.
 
 ## C3-05 : examiner le premier CSV
 
@@ -149,15 +181,17 @@ fenêtres passées via REST depuis le backend. IoT et Python n'écrivent pas en 
 CardioView/
 ├── frontend/
 │   ├── src/
-│   │   ├── pages/BootstrapPage.jsx
-│   │   ├── lib/api.js
-│   │   ├── styles/theme.css
+│   │   ├── pages/               # Préparation et Importation
+│   │   ├── components/ImportReportPanel.jsx
+│   │   ├── lib/                 # API, aperçu CSV, lecture des bilans Java
+│   │   ├── styles/              # Thème bordeaux et importation
 │   │   ├── App.jsx
 │   │   └── main.jsx
 │   ├── index.html
 │   ├── vite.config.js
 │   ├── package.json
-│   └── package-lock.json
+│   ├── package-lock.json
+│   └── test/import-workflow.test.js
 ├── backend/
 │   ├── src/main/java/ma/emsi/cardioview/backend/
 │   │   ├── CardioViewApplication.java
@@ -193,6 +227,8 @@ CardioView/
 │   ├── verification-C3-05.md
 │   ├── verification-C3-06.md
 │   ├── verification-C3-07.md
+│   ├── verification-C3-08.md
+│   ├── captures-postgresql-pfa.md
 │   ├── import-transactionnel.md
 │   ├── imports/                 # reçus et preuves SQL de C3-07
 │   ├── validation-csv.md
@@ -301,6 +337,7 @@ des échanges métier déjà fonctionnels.
 . .\scripts\Use-Java21.ps1
 mvn -B verify
 npm --prefix frontend run build
+npm --prefix frontend test
 Push-Location analysis-service
 .\.venv\Scripts\python.exe -m pytest -q
 Pop-Location
@@ -346,13 +383,15 @@ La section 3.1 validée a ensuite été enregistrée localement dans le commit
 Après validation de C3-05, le commit local `c6405f5` l'a enregistrée, puis
 `git switch -c codex/c3-06-validation-csv` a isolé C3-06. Après sa validation,
 le commit local `abaaef4` l'a enregistrée et la branche `codex/c3-07-import-transactionnel`
-a été créée. Les modifications C3-07 sont laissées à examiner avant leur validation.
+a été créée. Après validation de C3-07, le commit local `0079d12` l'a enregistrée,
+puis `codex/c3-08-interface-import` a isolé l'interface. Les modifications C3-08
+restent à examiner avant validation.
 Aucun push ni fusion dans `main` n'a été effectué. `.gitignore` exclut notamment
 `.env`, les dépendances, sorties, données et modèles.
 
 ## Points à valider avant la suite
 
 Voir [décisions et ambiguïtés](docs/decisions.md), notamment l'association UML de la
-configuration de simulation. L'authentification, les imports, les entités métier,
+configuration de simulation. L'authentification, les API HTTP métier,
 les échanges WS et les modèles attendent les prochaines tâches validées.
 Le rapport LaTeX n'est pas modifié.

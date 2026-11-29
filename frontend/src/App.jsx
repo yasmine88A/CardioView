@@ -1,5 +1,6 @@
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, NavLink, Route, Routes } from 'react-router-dom'
 import BootstrapPage from './pages/BootstrapPage.jsx'
+import ImportPage from './pages/ImportPage.jsx'
 
 export default function App() {
   return (
@@ -10,16 +11,18 @@ export default function App() {
           CardioView
         </Link>
         <span className="topbar-description">Suivi de la fréquence cardiaque</span>
-        <span className="stage-label">PFA · Section 3.1</span>
+        <span className="stage-label">PFA · CardioView</span>
       </header>
       <aside className="sidebar">
         <p className="nav-label">ESPACE PROJET</p>
-        <Link className="nav-current" to="/" aria-current="page">Préparation</Link>
+        <NavLink className={({ isActive }) => isActive ? 'nav-current' : 'nav-link'} end to="/">Préparation</NavLink>
+        <NavLink className={({ isActive }) => isActive ? 'nav-current' : 'nav-link'} to="/importation">Importation</NavLink>
         <div className="sidebar-note"><strong>Yasmine & Fadwa</strong><span>EMSI Casablanca Centre</span><span>2026–2027</span></div>
       </aside>
       <main id="main-content">
         <Routes>
           <Route path="/" element={<BootstrapPage />} />
+          <Route path="/importation" element={<ImportPage />} />
           <Route path="*" element={<section className="panel"><h1>Page introuvable</h1><Link to="/">Revenir à la préparation</Link></section>} />
         </Routes>
       </main>
