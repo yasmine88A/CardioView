@@ -1,0 +1,44 @@
+{
+  "canProceed" : true,
+  "allRowsRead" : true,
+  "rowsRead" : 7,
+  "rowsAccepted" : 4,
+  "rowsRejected" : 3,
+  "columns" : [ "Time [s]", "HR", "PULSE" ],
+  "blockingErrors" : [ ],
+  "rejectedRows" : [ {
+    "line" : 3,
+    "reasons" : [ {
+      "code" : "MISSING_VALUE",
+      "line" : 3,
+      "column" : "HR",
+      "message" : "La valeur est absente (aucun remplacement automatique).",
+      "relatedLine" : null
+    } ]
+  }, {
+    "line" : 4,
+    "reasons" : [ {
+      "code" : "NON_NUMERIC_VALUE",
+      "line" : 4,
+      "column" : "HR",
+      "message" : "La valeur n'est pas un nombre décimal valide.",
+      "relatedLine" : null
+    } ]
+  }, {
+    "line" : 6,
+    "reasons" : [ {
+      "code" : "DUPLICATE_TIME",
+      "line" : 6,
+      "column" : "Time [s]",
+      "message" : "Cet instant est déjà présent dans le fichier.",
+      "relatedLine" : 5
+    } ]
+  } ],
+  "warnings" : [ {
+    "code" : "TIME_GAP",
+    "line" : 8,
+    "column" : "Time [s]",
+    "message" : "Écart de 2 secondes entre deux instants présents ; aucune mesure ajoutée.",
+    "relatedLine" : 7
+  } ]
+}

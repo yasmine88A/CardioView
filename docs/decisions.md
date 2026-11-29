@@ -2,12 +2,43 @@
 
 ## Périmètre de cette livraison
 
-Section 3.1 initialisée puis explicitement validée par Yasmine. La tâche courante
-est C3-05, lecture/audit du premier CSV (section 3.2), en attente de validation.
+Section 3.1 et tâche C3-05 explicitement validées par Yasmine. La tâche courante
+est C3-06, validation CSV et bilan (section 3.2), en attente de validation.
 Les trois documents ont été lus :
 le cahier corrigé régit les obligations, le rapport de 32 pages l'architecture,
 le design et la numérotation, le guide l'ordre du travail. Le texte de demande
 de Yasmine limite explicitement cette première livraison à l'initialisation.
+
+## Choix pour C3-06
+
+- Développer le service de validation dans le backend Java, en reprenant les
+  constats et tests de C3-05. Le rapport d'audit et le SHA-256 du CSV réel servent
+  de référence au test Java sur les données réelles.
+- Ajouter Apache Commons CSV 1.14.1, version publiée vérifiée dans la documentation
+  officielle, pour ne pas réimplémenter les champs cités et les guillemets CSV.
+- Exposer un service Spring et une commande locale, pas une route publique ou un
+  écran d'import : l'authentification, les API et le formulaire ne sont pas cette tâche.
+- Fixer le profil initial à UTF-8/virgule/`Time [s]`/`HR`, avec BOM facultatif,
+  espaces d'en-tête retirés, autres colonnes autorisées. Aucune substitution HR par PR/PULSE.
+- Rejeter valeurs absentes/non numériques/non finies, temps négatifs, HR non
+  positives, mauvais nombre de colonnes et instants dupliqués. Aucun seuil clinique
+  supérieur, aucun tri correctif ni aucune imputation. Ces règles ont été annoncées
+  avant leur implémentation et sont soumises à la validation de cette tâche.
+- Bloquer le fichier entier en cas d'en-tête inexploitable, de lecture impossible,
+  de retour temporel en arrière ou d'absence de ligne utilisable. Les lacunes et
+  irrégularités de cadence sont des avertissements explicites.
+- Distinguer `rowsAccepted` (candidates valides individuellement) et `canProceed`
+  (fichier globalement exploitable). Aucun résultat bloqué ne fournit de mesures
+  utilisables au futur appelant. Toujours vérifier `lues = acceptées + rejetées`.
+- Limiter techniquement la lecture à 10 Mio / 100 000 lignes et les nombres à
+  128 caractères, avec refus explicite des dépassements. Une lecture interrompue
+  conserve seulement des compteurs partiels, marqués par `allRowsRead=false`.
+- Ne créer aucune table, migration métier ou entité JPA et ne pas démarrer C3-07.
+- Enregistrer localement C3-05 validée (`c6405f5`), puis travailler sur
+  `codex/c3-06-validation-csv`. Aucun push ni changement de `main`.
+
+Le détail du contrat est dans `docs/validation-csv.md` et les résultats réellement
+exécutés dans `docs/verification-C3-06.md`.
 
 ## Choix pour C3-05
 
