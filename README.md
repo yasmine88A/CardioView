@@ -2,11 +2,30 @@
 
 PFA de Yasmine ANWAR et Fadwa ZARII — EMSI Casablanca Centre, 2026–2027.
 
-**Section 3.1 et C3-05 à C3-08 validées par Yasmine. Livraison en attente de validation :
-C3-15, authentification et sécurité Spring Boot**, réalisée avant C3-09 à sa demande.
-Le backend possède connexion/déconnexion/profil, rôles, import HTTP protégé et
-contrôle du propriétaire du bilan. L'écran React C3-08 reste local, sans
-raccordement de connexion/import ; C3-16 n'est pas commencée.
+**Section 3.1, C3-05 à C3-08 et C3-15 validées par Yasmine. Livraison en attente
+de validation : C3-16, authentification React.** Les pages React sont protégées
+et utilisent la session/CSRF du backend. Les tâches C3-09 et C3-17 restent hors
+de cette livraison ; le bouton d'envoi CSV attend son raccordement.
+
+## C3-16 : connexion React
+
+Ouvrir **<http://127.0.0.1:5173/connexion>**. Le formulaire se connecte au backend
+existant ; après succès, les deux rôles accèdent à l'importation et leur rôle
+est visible. La session est restaurée au rechargement. La déconnexion, les refus,
+la perte de session et les pannes réseau ont des états distincts.
+
+Cookie HttpOnly géré par le navigateur, CSRF frais avant chaque POST, aucun
+secret dans localStorage/sessionStorage. Les comptes C3-15 restent inchangés.
+L'ancien écran de préparation est maintenant protégé sous `/preparation`.
+
+```powershell
+npm --prefix frontend test
+npm --prefix frontend run build
+```
+
+Le [compte rendu C3-16](docs/verification-C3-16.md) explique les fichiers, les
+74 tests frontend et les contrôles réellement effectués dans le navigateur.
+Il contient les liens vers les captures de connexion, erreurs et rôles.
 
 ## C3-15 : authentification et autorisations backend
 
@@ -180,8 +199,8 @@ porte ici sur l'instant. L'audit ne remplace pas la validation métier du futur 
 Livrables : [résultats générés](docs/audits/c3-05-bidmc01.md),
 [résultats JSON](docs/audits/c3-05-bidmc01.json),
 [code expliqué et vérifications C3-05](docs/verification-C3-05.md).
-L'authentification et le modèle UML/JPA attendent leurs tâches ; la validation
-Java locale est désormais réalisée dans C3-06 ci-dessus.
+L'authentification et le modèle UML/JPA ont ensuite été réalisés en C3-07/C3-15 ;
+la validation Java locale est décrite en C3-06 ci-dessus.
 
 ## Composants et justification
 
@@ -410,14 +429,15 @@ Après validation de C3-05, le commit local `c6405f5` l'a enregistrée, puis
 le commit local `abaaef4` l'a enregistrée et la branche `codex/c3-07-import-transactionnel`
 a été créée. Après validation de C3-07, le commit local `0079d12` l'a enregistrée,
 puis `codex/c3-08-interface-import` a isolé l'interface. Après validation de C3-08,
-le commit local `631c13a` l'a enregistrée. `codex/c3-15-authentification` isole
-C3-15, qui reste en attente de validation.
+le commit local `631c13a` l'a enregistrée. `codex/c3-15-authentification` a isolé
+C3-15, ensuite validée et conservée dans le commit local `fdb88c6`.
+La branche `codex/c3-16-authentification-react` isole C3-16, en attente de validation.
 Aucun push ni fusion dans `main` n'a été effectué. `.gitignore` exclut notamment
 `.env`, les dépendances, sorties, données et modèles.
 
 ## Points à valider avant la suite
 
 Voir [décisions et ambiguïtés](docs/decisions.md), notamment l'association UML de la
-configuration de simulation. L'interface React de connexion, les autres API métier,
+configuration de simulation. Le raccordement de l'envoi CSV, les autres API métier,
 les échanges WS et les modèles attendent les prochaines tâches validées.
 Le rapport LaTeX n'est pas modifié.

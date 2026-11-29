@@ -1,0 +1,9 @@
+{
+  "unitTests": 59,
+  "unitPassed": 59,
+  "reactTestsPassed": 15,
+  "totalPassed": 74,
+  "unitFailures": 0,
+  "unitSkipped": 0,
+  "source": "c3-16-frontend-tests.txt"
+}

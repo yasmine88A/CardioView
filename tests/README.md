@@ -98,3 +98,17 @@ La base éphémère reste sur 55433, avec garde sur son nom avant nettoyage.
 `scripts/Test-Authentication.ps1` teste ensuite le serveur réellement démarré avec
 les comptes locaux, sans nouvel import dans la base du projet. Les résultats
 conservés dans `docs/security` excluent les secrets de session et mots de passe.
+
+## Authentification React C3-16
+
+`npm --prefix frontend test` exécute désormais deux runners : Node pour les CSV,
+bilans et le contrôleur de session (59 tests), puis Vitest/Testing Library avec
+jsdom pour les interactions React (15 tests). Aucune écriture en base et aucun
+secret de démonstration ne sont utilisés par ces tests automatisés.
+
+Ils couvrent CSRF avant POST, absence de rejeu automatique, cookies inclus,
+messages 401/403/réseau, mots de passe non conservés, restauration, déconnexion
+non confirmée, anciens résultats asynchrones, rôles, redirections et cache navigateur.
+Le vrai navigateur a ensuite été utilisé avec les deux comptes locaux sur le vrai
+backend. Résultats, portée exacte de l'essai de session invalidée et captures :
+`docs/verification-C3-16.md`. C3-17 n'est pas commencée.
