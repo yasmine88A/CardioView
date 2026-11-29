@@ -119,6 +119,25 @@ exécutés dans `docs/verification-C3-06.md`.
 
 ## Ambiguïtés à résoudre avant les tâches concernées
 
+### Authentification C3-15
+
+- Yasmine a explicitement demandé C3-15 avant C3-09, après validation de C3-08.
+  Les deux noms de rôles et l'import pour chacun sont confirmés pour cette tâche.
+- Session serveur, cookie HttpOnly/SameSite=Lax, CSRF conservé, BCrypt coût 12.
+  La connexion utilise le filtre standard Spring, sans page HTML automatique.
+- V3 ajoute `Role` et la relation plusieurs-à-plusieurs avec `Utilisateur`.
+  L'identité technique C3-07 reste inactive, sans rôle ; ses mesures sont conservées.
+- Un adaptateur REST minimal expose le service d'import existant pour tester
+  les permissions réelles. Le créateur vient de la session, jamais du client.
+  Un bilan n'est accessible qu'au créateur ; aucun partage global n'est présumé.
+- L'état actif et les rôles sont relus à chaque requête authentifiée. Les autres
+  API et les WebSocket restent fermés ; C3-16 et C3-09 ne sont pas commencées.
+- Les comptes de démonstration ont des secrets aléatoires chiffrés par Windows
+  sous `tmp`, hors Git ; aucune inscription publique ni gestion complète des comptes.
+- Les limites d'API décrites dans C3-08 ci-dessous correspondent à cette étape
+  historique. Le contrat actuel est `docs/authentification.md` ; le raccordement
+  React à la connexion et à l'import n'est pas réalisé par C3-15.
+
 ### Interface d'import C3-08
 
 - Le backend a un validateur et un import transactionnel Java, mais aucun
@@ -148,9 +167,10 @@ exécutés dans `docs/verification-C3-06.md`.
    simulées. Ne pas décider du propriétaire JPA avant validation UML 3.4/3.5.
 2. Cardinalités du lien utilisateur–exécution peu explicites sur la figure :
    confirmer l'opérateur obligatoire et les droits sur les séances.
-3. Noms des rôles et matrice exacte de permissions à confirmer avec l'encadrant.
-4. Authentification REST et WebSocket (session, CSRF, identité de service IoT),
-   destinations et contrats JSON à stabiliser avant leur implémentation.
+3. Autres permissions/partages entre utilisateurs à confirmer ; les deux rôles
+   et leur accès à l'import sont désormais implémentés selon la demande de Yasmine.
+4. Authentification WebSocket, identité IoT, destinations et messages à stabiliser ;
+   l'authentification REST par session et CSRF est documentée en C3-15.
 5. Seuils/classes XGBoost, horizon ARIMA, taille des fenêtres, gestion des lacunes,
    cadence et objectif de latence : propositions seulement, non codées ici.
 

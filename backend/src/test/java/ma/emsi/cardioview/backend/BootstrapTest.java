@@ -2,6 +2,7 @@ package ma.emsi.cardioview.backend;
 
 import ma.emsi.cardioview.backend.csv.CsvValidationService;
 import ma.emsi.cardioview.backend.importation.ImportTransactionService;
+import ma.emsi.cardioview.backend.persistence.*;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +26,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class BootstrapTest {
     @MockitoBean
     private ImportTransactionService transactionService;
+    @MockitoBean private UtilisateurRepository users;
+    @MockitoBean private SeanceRepository sessions;
+    @MockitoBean private RoleRepository roles;
     @Autowired
     private MockMvc mvc;
 

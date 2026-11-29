@@ -2,12 +2,36 @@
 
 PFA de Yasmine ANWAR et Fadwa ZARII — EMSI Casablanca Centre, 2026–2027.
 
-**Section 3.1 et C3-05 à C3-07 validées par Yasmine. Livraison en attente de validation :
-C3-08, interface React d'import CSV.** Le dépôt contient le socle, l'audit,
-le validateur Java, la persistance des séances importées et l'écran local d'import.
-Les API HTTP de validation/import et l'authentification manquent encore ; le
-bouton d'envoi reste désactivé. Le suivi, la simulation et les modèles attendent
-leurs tâches.
+**Section 3.1 et C3-05 à C3-08 validées par Yasmine. Livraison en attente de validation :
+C3-15, authentification et sécurité Spring Boot**, réalisée avant C3-09 à sa demande.
+Le backend possède connexion/déconnexion/profil, rôles, import HTTP protégé et
+contrôle du propriétaire du bilan. L'écran React C3-08 reste local, sans
+raccordement de connexion/import ; C3-16 n'est pas commencée.
+
+## C3-15 : authentification et autorisations backend
+
+Session serveur avec cookie HttpOnly/SameSite=Lax, CSRF conservé, mots de passe
+BCrypt coût 12. V3 ajoute `role` et `utilisateur_role` : un utilisateur peut cumuler
+**RESPONSABLE_DONNEES** et **OPERATEUR_SUIVI**. Les deux peuvent importer sous leur
+identité. Le bilan d'une séance est privé à son créateur ; les autres routes restent fermées.
+
+API : `GET /auth/csrf`, `POST /auth/login` (formulaire `login`, `password`),
+`GET /auth/me`, `POST /auth/logout`, `POST /seances/import` (multipart),
+`GET /seances/{id}/bilan-import`. Le proxy Vite conserve le préfixe `/api`.
+Obtenir un nouveau jeton CSRF après connexion, déconnexion ou échec de connexion.
+
+Le [contrat d'authentification](docs/authentification.md) explique les échanges,
+la matrice des droits, les comptes locaux et les tests. Les comptes de démonstration
+sont `demo-responsable` et `demo-operateur` ; leurs secrets sont chiffrés par Windows
+dans `tmp/auth-c3-15`, hors Git. La séance historique C3-07 et ses 481 mesures
+restent attribuées au compte technique inactif, sans changement de propriétaire.
+
+```powershell
+# Vérification HTTP réelle, sans nouvel import dans la base du projet :
+.\scripts\Test-Authentication.ps1
+```
+
+Résultats et fichiers expliqués : [vérification C3-15](docs/verification-C3-15.md).
 
 ## C3-08 : sélectionner un CSV, consulter l'aperçu et un bilan existant
 
@@ -68,7 +92,7 @@ Tests sur un PostgreSQL **éphémère distinct**, port 55433 :
 docker compose --profile test up -d --wait postgres-test
 . .\scripts\Use-Java21.ps1
 $cardioCsvPath = (Resolve-Path 'data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv').Path
-mvn -B -pl backend test -Dcardioview.integration=true "-Dcardioview.csv=$cardioCsvPath"
+mvn -B -pl backend test '-Dcardioview.integration=true' "-Dcardioview.csv=$cardioCsvPath"
 docker compose --profile test stop postgres-test
 ```
 
@@ -196,15 +220,16 @@ CardioView/
 │   ├── src/main/java/ma/emsi/cardioview/backend/
 │   │   ├── CardioViewApplication.java
 │   │   ├── config/SecurityConfig.java
-│   │   ├── domain/              # Utilisateur, Seance, Mesure, SourceType
+│   │   ├── domain/              # Utilisateur, Role, Seance, Mesure, SourceType
+│   │   ├── auth/                # connexion, permissions, profil et comptes locaux
 │   │   ├── persistence/         # repositories JPA
 │   │   ├── importation/         # validation puis transaction
 │   │   └── csv/                 # service, bilan, DTO temporaires et commande locale
-│   ├── src/main/java/ma/emsi/cardioview/tools/CsvImportCli.java
+│   ├── src/main/java/ma/emsi/cardioview/tools/  # CsvImportCli et AccountCli
 │   ├── src/main/resources/
 │   │   ├── application.yml
 │   │   ├── application-dev.yml
-│   │   └── db/migration/        # V1 initialisation, V2 import transactionnel
+│   │   └── db/migration/        # V1 initialisation, V2 import, V3 roles
 │   ├── src/test/
 │   └── pom.xml
 ├── iot-simulator/
@@ -326,10 +351,10 @@ npm --prefix frontend run dev
 
 Le proxy Vite transmet `/api/*` vers Spring Boot en retirant `/api`. Il évite une
 configuration CORS générale. Le client `api.js` centralise les requêtes, les erreurs,
-les cookies et un délai maximal de 5 secondes. Le backend expose seulement la santé ;
-les autres routes renvoient un refus. Ce verrou provisoire ne remplace pas les futurs
-contrôles de rôle et de séance. Les WebSocket sont des dépendances/préparations, pas
-des échanges métier déjà fonctionnels.
+les cookies et un délai maximal de 5 secondes. Le backend expose la santé et les
+routes documentées en C3-15 ; les autres routes renvoient un refus. L'import et
+le bilan sont protégés par rôle et propriétaire. Les WebSocket sont des
+dépendances/préparations, pas des échanges métier déjà fonctionnels.
 
 ## Vérifier
 
@@ -346,7 +371,7 @@ docker compose config --quiet
 .\scripts\Test-Smoke.ps1
 ```
 
-Les tests Java backend utilisent le profil `test`, sans datasource, pour vérifier le
+Les tests Java de démarrage utilisent le profil `test`, sans datasource, pour vérifier le
 démarrage HTTP et les règles de fermeture. Ils ne constituent pas un test de base.
 Ils couvrent aussi le service CSV et sa commande locale. Le contrôle optionnel
 du CSV réel est activé par `-Dcardioview.csv=<chemin absolu>` ; sans ce paramètre,
@@ -384,14 +409,15 @@ Après validation de C3-05, le commit local `c6405f5` l'a enregistrée, puis
 `git switch -c codex/c3-06-validation-csv` a isolé C3-06. Après sa validation,
 le commit local `abaaef4` l'a enregistrée et la branche `codex/c3-07-import-transactionnel`
 a été créée. Après validation de C3-07, le commit local `0079d12` l'a enregistrée,
-puis `codex/c3-08-interface-import` a isolé l'interface. Les modifications C3-08
-restent à examiner avant validation.
+puis `codex/c3-08-interface-import` a isolé l'interface. Après validation de C3-08,
+le commit local `631c13a` l'a enregistrée. `codex/c3-15-authentification` isole
+C3-15, qui reste en attente de validation.
 Aucun push ni fusion dans `main` n'a été effectué. `.gitignore` exclut notamment
 `.env`, les dépendances, sorties, données et modèles.
 
 ## Points à valider avant la suite
 
 Voir [décisions et ambiguïtés](docs/decisions.md), notamment l'association UML de la
-configuration de simulation. L'authentification, les API HTTP métier,
+configuration de simulation. L'interface React de connexion, les autres API métier,
 les échanges WS et les modèles attendent les prochaines tâches validées.
 Le rapport LaTeX n'est pas modifié.

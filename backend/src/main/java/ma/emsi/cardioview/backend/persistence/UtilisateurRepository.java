@@ -7,6 +7,13 @@ import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 
 public interface UtilisateurRepository extends JpaRepository<Utilisateur, Long> {
+    @EntityGraph(attributePaths = "roles")
+    Optional<Utilisateur> findByLogin(String login);
+    @EntityGraph(attributePaths = "roles")
+    @Query("select u from Utilisateur u where u.id = :id")
+    Optional<Utilisateur> findForAuthenticationById(@Param("id") Long id);
+    boolean existsByLogin(String login);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from Utilisateur u where u.id = :id")
     Optional<Utilisateur> lockById(@Param("id") Long id);
