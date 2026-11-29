@@ -58,3 +58,21 @@ docker compose --profile test stop postgres-test
 Les tests PostgreSQL sont activés uniquement par `cardioview.integration=true`.
 Ils refusent le nettoyage si la base n'est pas `cardioview_test_c3_07`.
 Résultats exécutés : `docs/verification-C3-07.md` et `docs/imports/c3-07-test-results.json`.
+
+## Interface CSV C3-08
+
+```powershell
+npm --prefix frontend test
+npm --prefix frontend run build
+```
+
+`frontend/test/import-workflow.test.js` utilise le runner Node natif. Les tests
+couvrent le décodage UTF-8, CSV cité/BOM/CRLF, limites, choix des colonnes,
+absence de substitution HR, conservation des décimales, valeurs absentes,
+lecture des vrais bilans Java et refus des reçus incohérents/non concordants.
+Le dernier test compare le CSV brut BIDMC local à son vrai reçu C3-07 ; il est
+ignoré si ce fichier brut, exclu de Git, n'est pas présent. Tous les autres tests
+fonctionnent sans réseau ni base. Aucun test frontend n'écrit dans PostgreSQL.
+
+Les contrôles réels dans le navigateur, captures et limites de raccordement
+HTTP sont documentés dans `docs/verification-C3-08.md`.

@@ -119,6 +119,30 @@ exécutés dans `docs/verification-C3-06.md`.
 
 ## Ambiguïtés à résoudre avant les tâches concernées
 
+### Interface d'import C3-08
+
+- Le backend a un validateur et un import transactionnel Java, mais aucun
+  contrôleur HTTP de validation/import ni utilisateur connecté. Seule la santé
+  est publique. L'interface réutilise les formats JSON de ces services et le
+  client HTTP existant pour la santé ; elle ne contourne pas Spring Security.
+- L'aperçu est une lecture locale des chaînes originales, via Papa Parse 5.7.1.
+  Il signale les cellules absentes/non numériques sans reproduire le validateur
+  métier Java, sans interpolation et sans écrire dans la base.
+- Les bilans Java sont chargés explicitement comme rapports existants. Un reçu
+  avec SHA-256 doit correspondre aux octets, au compte et aux colonnes du CSV.
+  L'empreinte établit une concordance de fichier, pas une signature du rapport.
+  Sans empreinte, l'association au CSV est indiquée comme non vérifiable.
+- Le choix libre des colonnes sert à l'aperçu ; le validateur existant attend
+  encore `Time [s]` et `HR`. Il faut définir puis implémenter le contrat HTTP de
+  correspondance, les erreurs et l'identité du créateur avant un envoi réel.
+- Le champ « nom de séance » de la maquette n'a pas de propriété correspondante
+  dans le modèle détaillé livré en C3-07 : aucun champ non persisté n'est présenté
+  comme enregistré. Les actions vers Séances attendent leurs tâches.
+- C3-09 n'est pas commencée. Les preuves SQL de C3-07 sont seulement relues avec
+  SELECT, dans une transaction READ ONLY terminée par ROLLBACK.
+
+### Autres étapes
+
 1. **ConfigurationSimulation** : figure 3.1 (page PDF 27) reliée à `Execution`,
    alors que le texte page PDF 28 et le guide parlent de l'association aux séances
    simulées. Ne pas décider du propriétaire JPA avant validation UML 3.4/3.5.
