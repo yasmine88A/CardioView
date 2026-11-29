@@ -1,0 +1,17 @@
+{
+  "stage": "C3-16",
+  "realBrowser": true,
+  "cases": [
+    "Connexion Responsable des données",
+    "Connexion Opérateur de suivi",
+    "Rôle visible pour chaque compte",
+    "Restauration après rechargement",
+    "Mauvais mot de passe refusé et champ effacé",
+    "Accès direct à importation sans session redirigé",
+    "Responsable refusé sur URL suivi",
+    "Déconnexion confirmée",
+    "Session réellement fermée dans un autre onglet et premier onglet protégé",
+    "Affichage bureau et écran étroit"
+  ],
+  "expiredSessionScenario": "Fermeture réelle par un deuxième onglet ; le délai naturel de 30 minutes n’a pas été attendu."
+}

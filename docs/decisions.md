@@ -119,6 +119,23 @@ exécutés dans `docs/verification-C3-06.md`.
 
 ## Ambiguïtés à résoudre avant les tâches concernées
 
+### Authentification React C3-16
+
+- C3-15 validée est conservée localement dans `fdb88c6`. Reprise sur la branche
+  C3-16 déjà préparée, en réutilisant le formulaire C3-08 et les API C3-15.
+- Session en mémoire React restaurée par `/auth/me`, cookie opaque HttpOnly,
+  CSRF obtenu avant chaque POST ; aucun assouplissement backend.
+- Deux rôles autorisés sur l'importation, contrôle des URL de suivi selon la
+  matrice existante, aucune création des futures pages métier.
+- Signal inter-onglets sans secret et nouvelle vérification serveur, réponses
+  anciennes ignorées. Pas de heartbeat maintenant artificiellement la session.
+- L'aperçu et les bilans C3-08 sont conservés. Seul le message de raccordement
+  est actualisé ; le bouton d'envoi ne réalise pas d'import dans C3-16.
+- Les captures proviennent du vrai navigateur ; la session a été réellement
+  invalidée par un autre onglet, sans attendre ni prétendre avoir attendu 30 minutes.
+- Le contrat backend C3-15 ci-dessous reste inchangé ; les limites historiques
+  concernant l'absence de connexion React sont remplacées par la livraison C3-16.
+
 ### Authentification C3-15
 
 - Yasmine a explicitement demandé C3-15 avant C3-09, après validation de C3-08.

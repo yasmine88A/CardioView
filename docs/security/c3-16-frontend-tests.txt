@@ -1,0 +1,326 @@
+
+> cardioview-frontend@0.1.0 test
+> npm run test:unit && npm run test:react
+
+
+> cardioview-frontend@0.1.0 test:unit
+> node --test
+
+TAP version 13
+# Subtest: cookie inclus, cache désactivé et origine API locale imposée
+ok 1 - cookie inclus, cache désactivé et origine API locale imposée
+  ---
+  duration_ms: 111.4118
+  ...
+# Subtest: jeton CSRF frais avant chaque POST et aucune répétition automatique
+ok 2 - jeton CSRF frais avant chaque POST et aucune répétition automatique
+  ---
+  duration_ms: 6.3027
+  ...
+# Subtest: CSRF illisible ou refusé empêche entièrement le POST
+ok 3 - CSRF illisible ou refusé empêche entièrement le POST
+  ---
+  duration_ms: 4.8284
+  ...
+# Subtest: réponses 401 notifiées sauf flux explicite de connexion
+ok 4 - réponses 401 notifiées sauf flux explicite de connexion
+  ---
+  duration_ms: 7.2802
+  ...
+# Subtest: erreurs réseau, HTML de proxy et JSON inattendu restent contrôlés
+ok 5 - erreurs réseau, HTML de proxy et JSON inattendu restent contrôlés
+  ---
+  duration_ms: 11.0586
+  ...
+# Subtest: 204 de déconnexion ne nécessite aucun JSON
+ok 6 - 204 de déconnexion ne nécessite aucun JSON
+  ---
+  duration_ms: 3.3828
+  ...
+# Subtest: profil contrôlé, champs sensibles écartés et rôles non reconnus refusés
+ok 7 - profil contrôlé, champs sensibles écartés et rôles non reconnus refusés
+  ---
+  duration_ms: 1.7486
+  ...
+# Subtest: les deux rôles accèdent à l’import, le responsable ne peut pas ouvrir le suivi
+ok 8 - les deux rôles accèdent à l’import, le responsable ne peut pas ouvrir le suivi
+  ---
+  duration_ms: 1.7123
+  ...
+# Subtest: retour après connexion limité aux pages locales réalisées
+ok 9 - retour après connexion limité aux pages locales réalisées
+  ---
+  duration_ms: 1.1164
+  ...
+# Subtest: restauration de session et absence de mot de passe dans l’état
+ok 10 - restauration de session et absence de mot de passe dans l’état
+  ---
+  duration_ms: 3.0216
+  ...
+# Subtest: session initiale absente et session devenue invalide distinguées
+ok 11 - session initiale absente et session devenue invalide distinguées
+  ---
+  duration_ms: 1.9881
+  ...
+# Subtest: formulaire URL encodé, cookie géré par le client, secret non conservé
+ok 12 - formulaire URL encodé, cookie géré par le client, secret non conservé
+  ---
+  duration_ms: 3.3058
+  ...
+# Subtest: mauvais identifiants, CSRF et réseau ont des messages distincts
+ok 13 - mauvais identifiants, CSRF et réseau ont des messages distincts
+  ---
+  duration_ms: 2.0704
+  ...
+# Subtest: les messages de refus restent visibles après vérification au retour sur l’onglet
+ok 14 - les messages de refus restent visibles après vérification au retour sur l’onglet
+  ---
+  duration_ms: 1.4719
+  ...
+# Subtest: aucune session restaurée à partir d’une réponse invalide ou d’un réseau indisponible
+ok 15 - aucune session restaurée à partir d’une réponse invalide ou d’un réseau indisponible
+  ---
+  duration_ms: 0.7979
+  ...
+# Subtest: un échec de déconnexion ne prétend pas avoir fermé la session ; nouvelle tentative possible
+ok 16 - un échec de déconnexion ne prétend pas avoir fermé la session ; nouvelle tentative possible
+  ---
+  duration_ms: 1.6524
+  ...
+# Subtest: connexion refusée en double pendant la première tentative
+ok 17 - connexion refusée en double pendant la première tentative
+  ---
+  duration_ms: 1.1241
+  ...
+# Subtest: vérifications simultanées regroupées sans heartbeat
+ok 18 - vérifications simultanées regroupées sans heartbeat
+  ---
+  duration_ms: 2.0833
+  ...
+# Subtest: une réponse de profil ancienne ne restaure pas une session après déconnexion
+ok 19 - une réponse de profil ancienne ne restaure pas une session après déconnexion
+  ---
+  duration_ms: 1.9872
+  ...
+# Subtest: changement de session inter-onglets : une ancienne réponse ne remplace pas le nouveau profil
+ok 20 - changement de session inter-onglets : une ancienne réponse ne remplace pas le nouveau profil
+  ---
+  duration_ms: 1.5306
+  ...
+# Subtest: 401 d’une API protégée invalide aussi les vérifications encore en vol
+ok 21 - 401 d’une API protégée invalide aussi les vérifications encore en vol
+  ---
+  duration_ms: 1.0556
+  ...
+# Subtest: CSV cité, BOM et CRLF : champs et noms normalisés, HR distincte de PULSE
+ok 22 - CSV cité, BOM et CRLF : champs et noms normalisés, HR distincte de PULSE
+  ---
+  duration_ms: 18.4631
+  ...
+# Subtest: les décimales originales ne sont ni arrondies ni réécrites
+ok 23 - les décimales originales ne sont ni arrondies ni réécrites
+  ---
+  duration_ms: 2.6421
+  ...
+# Subtest: la fin de ligne terminale est retirée, une vraie ligne vide est conservée
+ok 24 - la fin de ligne terminale est retirée, une vraie ligne vide est conservée
+  ---
+  duration_ms: 1.2318
+  ...
+# Subtest: le nombre de champs incorrect reste visible au lieu de supprimer la ligne
+ok 25 - le nombre de champs incorrect reste visible au lieu de supprimer la ligne
+  ---
+  duration_ms: 1.1992
+  ...
+# Subtest: colonnes manquantes : aucun remplacement de HR par PULSE ou PR
+ok 26 - colonnes manquantes : aucun remplacement de HR par PULSE ou PR
+  ---
+  duration_ms: 1.0012
+  ...
+# Subtest: une association alternative permet seulement l’aperçu
+ok 27 - une association alternative permet seulement l’aperçu
+  ---
+  duration_ms: 1.4101
+  ...
+# Subtest: valeurs absentes et non numériques signalées sans interpolation
+ok 28 - valeurs absentes et non numériques signalées sans interpolation
+  ---
+  duration_ms: 1.8682
+  ...
+# Subtest: l’aperçu est limité aux cinq premières lignes réelles
+ok 29 - l’aperçu est limité aux cinq premières lignes réelles
+  ---
+  duration_ms: 1.1144
+  ...
+# Subtest: CSV refusé : vide
+ok 30 - CSV refusé : vide
+  ---
+  duration_ms: 1.4772
+  ...
+# Subtest: CSV refusé : sans données
+ok 31 - CSV refusé : sans données
+  ---
+  duration_ms: 1.1279
+  ...
+# Subtest: CSV refusé : séparateur point-virgule
+ok 32 - CSV refusé : séparateur point-virgule
+  ---
+  duration_ms: 1.0504
+  ...
+# Subtest: CSV refusé : nom vide
+ok 33 - CSV refusé : nom vide
+  ---
+  duration_ms: 0.7912
+  ...
+# Subtest: CSV refusé : doublon de noms
+ok 34 - CSV refusé : doublon de noms
+  ---
+  duration_ms: 0.7601
+  ...
+# Subtest: CSV refusé : guillemets incomplets
+ok 35 - CSV refusé : guillemets incomplets
+  ---
+  duration_ms: 3.2073
+  ...
+# Subtest: limites de lignes et de colonnes contrôlées avant l’aperçu
+ok 36 - limites de lignes et de colonnes contrôlées avant l’aperçu
+  ---
+  duration_ms: 217.8983
+  ...
+# Subtest: extension, taille et UTF-8 invalide refusés
+ok 37 - extension, taille et UTF-8 invalide refusés
+  ---
+  duration_ms: 4.1997
+  ...
+# Subtest: une empreinte est calculée sur les octets originaux du fichier
+ok 38 - une empreinte est calculée sur les octets originaux du fichier
+  ---
+  duration_ms: 96.0598
+  ...
+# Subtest: reçu réel C3-07 : 481 mesures, séance 1 et empreinte concordante
+ok 39 - reçu réel C3-07 : 481 mesures, séance 1 et empreinte concordante
+  ---
+  duration_ms: 3.4675
+  ...
+# Subtest: reçu réel de réimport : aucune nouvelle insertion
+ok 40 - reçu réel de réimport : aucune nouvelle insertion
+  ---
+  duration_ms: 1.2123
+  ...
+# Subtest: bilan réel C3-06 : motifs, avertissement et association non vérifiée
+ok 41 - bilan réel C3-06 : motifs, avertissement et association non vérifiée
+  ---
+  duration_ms: 2.3568
+  ...
+# Subtest: reçu réel bloqué : trois candidates ne signifient aucune insertion
+ok 42 - reçu réel bloqué : trois candidates ne signifient aucune insertion
+  ---
+  duration_ms: 1.4929
+  ...
+# Subtest: rapport d’un autre CSV refusé même si son nom est identique
+ok 43 - rapport d’un autre CSV refusé même si son nom est identique
+  ---
+  duration_ms: 0.8784
+  ...
+# Subtest: un reçu sans CSV correspondant est refusé
+ok 44 - un reçu sans CSV correspondant est refusé
+  ---
+  duration_ms: 0.6754
+  ...
+# Subtest: reçu avec empreinte concordante mais compte ou colonnes incompatibles refusé
+ok 45 - reçu avec empreinte concordante mais compte ou colonnes incompatibles refusé
+  ---
+  duration_ms: 0.6595
+  ...
+# Subtest: rapport incohérent refusé : somme des compteurs
+ok 46 - rapport incohérent refusé : somme des compteurs
+  ---
+  duration_ms: 0.9194
+  ...
+# Subtest: rapport incohérent refusé : compteur négatif
+ok 47 - rapport incohérent refusé : compteur négatif
+  ---
+  duration_ms: 0.5192
+  ...
+# Subtest: rapport incohérent refusé : nombre non entier
+ok 48 - rapport incohérent refusé : nombre non entier
+  ---
+  duration_ms: 0.5093
+  ...
+# Subtest: rapport incohérent refusé : insertions incohérentes
+ok 49 - rapport incohérent refusé : insertions incohérentes
+  ---
+  duration_ms: 0.6245
+  ...
+# Subtest: rapport incohérent refusé : statut inconnu
+ok 50 - rapport incohérent refusé : statut inconnu
+  ---
+  duration_ms: 0.4845
+  ...
+# Subtest: rapport incohérent refusé : empreinte absente sur succès
+ok 51 - rapport incohérent refusé : empreinte absente sur succès
+  ---
+  duration_ms: 0.9105
+  ...
+# Subtest: rapport incohérent refusé : séance absente sur succès
+ok 52 - rapport incohérent refusé : séance absente sur succès
+  ---
+  duration_ms: 0.929
+  ...
+# Subtest: rapport incohérent refusé : lecture incomplète sur succès
+ok 53 - rapport incohérent refusé : lecture incomplète sur succès
+  ---
+  duration_ms: 1.0195
+  ...
+# Subtest: rapport incohérent refusé : rejets manquants
+ok 54 - rapport incohérent refusé : rejets manquants
+  ---
+  duration_ms: 1.2025
+  ...
+# Subtest: rapport incohérent refusé : erreur bloquante sur succès
+ok 55 - rapport incohérent refusé : erreur bloquante sur succès
+  ---
+  duration_ms: 0.9408
+  ...
+# Subtest: JSON malformé et structures étrangères refusés
+ok 56 - JSON malformé et structures étrangères refusés
+  ---
+  duration_ms: 0.7206
+  ...
+# Subtest: lignes rejetées répétées ou motif sans structure refusés
+ok 57 - lignes rejetées répétées ou motif sans structure refusés
+  ---
+  duration_ms: 1.0058
+  ...
+# Subtest: lecture du JSON : format et taille contrôlés, nom et reçu conservés
+ok 58 - lecture du JSON : format et taille contrôlés, nom et reçu conservés
+  ---
+  duration_ms: 1.4461
+  ...
+# Subtest: source BIDMC locale réelle : aperçu HR, 481 lignes et liaison au reçu historique
+ok 59 - source BIDMC locale réelle : aperçu HR, 481 lignes et liaison au reçu historique
+  ---
+  duration_ms: 50.3816
+  ...
+1..59
+# tests 59
+# suites 0
+# pass 59
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 969.043
+
+> cardioview-frontend@0.1.0 test:react
+> vitest run
+
+
+ RUN  v4.1.12 C:/Users/user/Documents/ChatGPT/CardioView/frontend
+
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  14:33:09
+   Duration  7.89s (transform 453ms, setup 0ms, import 1.49s, tests 2.07s, environment 3.42s)
+

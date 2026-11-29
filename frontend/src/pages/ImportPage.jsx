@@ -72,7 +72,7 @@ export default function ImportPage() {
 
   return <div className="import-page">
     <div className="import-intro"><div><h1>Importer des mesures</h1><p>Choisissez votre CSV et associez les colonnes de temps et de fréquence cardiaque.</p></div><span className={`backend-label ${health}`} role="status">{health === 'up' ? 'Backend disponible' : health === 'checking' ? 'Connexion en cours…' : 'Backend indisponible'}</span></div>
-    <p className="api-notice" id="api-import-notice"><span aria-hidden="true">i</span><span><strong>API d’import indisponible.</strong> La sélection et l’aperçu fonctionnent localement. Aucun CSV n’est envoyé au serveur.</span></p>
+    <p className="api-notice" id="api-import-notice"><span aria-hidden="true">i</span><span><strong>Aperçu local du CSV.</strong> L’envoi depuis cet écran reste à raccorder. Aucun CSV n’est envoyé au serveur.</span></p>
     <div className="import-grid">
       <form className="panel import-form" aria-labelledby="file-title" onSubmit={e => e.preventDefault()}>
         <h2 id="file-title">Fichier et colonnes</h2>
@@ -90,7 +90,7 @@ export default function ImportPage() {
         {csv && !mapping.valid && <p className="field-warning" role="status">Associez deux colonnes distinctes. HR ne peut pas être remplacée par PULSE ou PR.</p>}
         {mapping.valid && !mapping.backendCompatible && <p className="field-warning">Cette association sert à l’aperçu. Le validateur actuel attend les colonnes « Time [s] » et « HR ».</p>}
         <button className="primary-button" type="button" disabled aria-describedby="api-import-notice">Vérifier et importer</button>
-        <p className="field-help">L’envoi sera disponible après raccordement de l’API et de l’authentification.</p>
+        <p className="field-help">Votre session est authentifiée. Le raccordement de ce bouton à l’import serveur attend sa tâche.</p>
       </form>
       <section className="panel import-report" aria-labelledby="report-title">
         <div className="panel-title-row"><h2 id="report-title">Bilan de validation</h2><span className="small-tag">Rapport existant</span></div>
