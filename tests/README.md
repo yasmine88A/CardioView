@@ -51,7 +51,7 @@ l'annulation de toute la transaction.
 docker compose --profile test up -d --wait postgres-test
 . .\scripts\Use-Java21.ps1
 $cardioCsvPath = (Resolve-Path 'data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv').Path
-mvn -B -pl backend test -Dcardioview.integration=true "-Dcardioview.csv=$cardioCsvPath"
+mvn -B -pl backend test '-Dcardioview.integration=true' "-Dcardioview.csv=$cardioCsvPath"
 docker compose --profile test stop postgres-test
 ```
 
@@ -76,3 +76,25 @@ fonctionnent sans réseau ni base. Aucun test frontend n'écrit dans PostgreSQL.
 
 Les contrôles réels dans le navigateur, captures et limites de raccordement
 HTTP sont documentés dans `docs/verification-C3-08.md`.
+
+## Authentification et autorisations C3-15
+
+`AuthenticationIntegrationTest` utilise de vrais comptes PostgreSQL et les filtres
+Spring Security : connexion correcte/incorrecte, compte inactif/sans rôle, profil
+sans hash, fixation de session, CSRF réel, déconnexion et révocation des droits.
+Il teste un véritable import pour chaque rôle, un créateur non falsifiable et le
+refus d'accès à une séance étrangère. `PasswordEncodingTest` vérifie le sel BCrypt,
+les anciens hashes, la limite UTF-8 de 72 octets et la sérialisation sans hash.
+
+```powershell
+docker compose --profile test up -d --wait postgres-test
+. .\scripts\Use-Java21.ps1
+$cardioCsvPath = (Resolve-Path 'data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv').Path
+mvn -B -pl backend verify '-Dcardioview.integration=true' "-Dcardioview.csv=$cardioCsvPath"
+docker compose --profile test stop postgres-test
+```
+
+La base éphémère reste sur 55433, avec garde sur son nom avant nettoyage.
+`scripts/Test-Authentication.ps1` teste ensuite le serveur réellement démarré avec
+les comptes locaux, sans nouvel import dans la base du projet. Les résultats
+conservés dans `docs/security` excluent les secrets de session et mots de passe.
