@@ -170,3 +170,43 @@ est reutilise. Les preuves C3-17 et les exports bruts ignores sont conserves.
 
 Commandes, inventaire des tests reutilises, premier echec React corrige,
 resultats et limites : `docs/verification-C3-09.md`.
+
+
+## Import React C3-08B
+
+29 nouveaux tests frontend : 12 Node sur le transport original/multipart, les
+bilans 422 et les erreurs ; 17 React sur les deux roles, les etats du formulaire,
+le verrou d'envoi, les resultats obsoletes et l'origine des bilans. Ils utilisent
+des fichiers et reponses construits, sans ecriture en base.
+
+Execution initiale : **101 backend + 71 Node + 32 React + 17 Python = 221**.
+Le build Vite reussit. Les suites backend et leurs gardes de base sont conservees.
+
+`scripts/Test-ReactImport.ps1` execute aussi le connecteur frontend de production
+contre le vrai proxy Vite 5174, Spring Boot 8081 et PostgreSQL isole 55434 :
+**18 controles reels** pour les deux roles, distincts du total de 221. Les secrets
+locaux sont lus en memoire et transmis a Node uniquement par stdin. Le script
+refuse une autre URL et exige les identites reservees de la base isolee avant
+l'import ; aucun envoi sur l'API metier de 8080/5173.
+
+La SQL relue confirme les index `0,3,5`, les temps `0,3,6`, les HR `94,95,97`,
+l'archive CSV et le bilan ; le reimport ne cree rien de plus. Les cinq tables
+metier et leurs 481 mesures sont identiques avant/apres la livraison.
+
+Commandes, preparation utilisee et limites : `docs/verification-C3-08B.md`.
+
+
+### Validation finale C3-08B et correctif FileList
+
+Deux regressions supplementaires portent le frontend a **71 Node + 34 React =
+105 tests**, tous reexecutes avec succes avant le commit local. Le formulaire
+attend sa restauration de session et le traitement du fichier ; les assertions
+asynchrones disposent de 5 s et les cas complets de 15 s. Le SHA-256 WebCrypto
+reel et toutes les assertions de securite sont conserves. Le polling reutilise
+le bouton observe au lieu de recalculer toute l'accessibilite a chaque passage.
+
+Le controle HTTP utilise le fichier exact `c3-06-mixed.csv` (7/4/3) pour les deux
+roles ; les 18 controles reussissent, avec reimports a zero insertion et controles
+SQL avant/apres identiques. Aucun nettoyage de la base manuelle n'est lance.
+Yasmine confirme le rendu du bilan et du message de reimport dans son navigateur.
+Preuves finales : `docs/imports/c3-08b-final-checks.json`.

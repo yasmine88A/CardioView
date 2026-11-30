@@ -1,0 +1,168 @@
+{
+  "task": "C3-08B",
+  "observedDate": "2026-11-30",
+  "branch": "codex/c3-08b-import-react",
+  "baseCommit": "9a31a30aa8a6faaf4b556a2d926ae6052c5c88b6",
+  "backend": {
+    "totals": {
+      "tests": 101,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "suites": [
+      {
+        "name": "AuthenticationHttpE2eTest",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "AuthenticationIntegrationTest",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "PasswordEncodingTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "BootstrapTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvReferenceFileTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvValidationCliTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvValidationServiceTest",
+        "tests": 31,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvImportIntegrationTest",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvImportServiceTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "frontend": {
+    "nodeTests": 71,
+    "reactTests": 32,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "newReactTestsUseStrictMode": true
+  },
+  "pythonAudit": {
+    "tests": 17,
+    "failures": 0,
+    "skipped": 0
+  },
+  "totalTestsPassed": 221,
+  "newFrontendTests": 29,
+  "realHttp": {
+    "checks": 18,
+    "allPassed": true,
+    "baseUrl": "http://localhost:5174",
+    "database": "cardioview_test_c3_07",
+    "databasePort": 55434,
+    "usesProductionFrontendConnector": true,
+    "usesRealViteProxy": true,
+    "usesRealSpringBoot": true,
+    "usesRealPostgreSQL": true,
+    "browserDomAutomation": false
+  },
+  "realSql": {
+    "testSessions": 2,
+    "measurementsPerTestSession": 3,
+    "indices": [
+      0,
+      3,
+      5
+    ],
+    "times": [
+      "0",
+      "3",
+      "6"
+    ],
+    "bpm": [
+      "94",
+      "95",
+      "97"
+    ],
+    "archivesVerified": true,
+    "reimportCreatedNoExtraSession": true
+  },
+  "businessDatabase": {
+    "port": 55432,
+    "sessions": 1,
+    "measurements": 481,
+    "allFiveBusinessTablesUnchanged": true,
+    "migrationsUnchanged": true,
+    "importPerformed": false
+  },
+  "frontendBuild": {
+    "passed": true,
+    "modules": 40
+  },
+  "safety": {
+    "noBackendProductionChange": true,
+    "noSecurityDisabled": true,
+    "noMigrationChange": true,
+    "noCommit": true,
+    "noPush": true,
+    "noMerge": true,
+    "noLatexChange": true,
+    "targetedSensitiveFilesScanPassed": true,
+    "changedFiles": 14
+  },
+  "initialFailures": [
+    "Three new React assertions expected object identity after FormData append with a filename; preserve the original File without overriding its name. Final full frontend suite passed.",
+    "Second Vite instance initially refused its development lock; restarted on 5174 with the documented --bypass-lock option.",
+    "PowerShell health parser did not decode the vendor JSON response; HTTP availability and real frontend connector confirmed the services were operational."
+  ],
+  "limits": [
+    "Time [s] and HR required; alternate mapping remains preview only.",
+    "Network interruption after POST gives an uncertain result; no automatic replay.",
+    "Some malformed files are refused locally before any POST.",
+    "WebSocket, executions and prediction models remain outside C3-08B."
+  ],
+  "localLogs": [
+    "tmp/c3-08b/backend-tests.log",
+    "tmp/c3-08b/frontend-tests.log",
+    "tmp/c3-08b/frontend-tests-final.log",
+    "tmp/c3-08b/frontend-build.log",
+    "tmp/c3-08b/python-tests.log"
+  ]
+}

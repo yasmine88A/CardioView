@@ -3,8 +3,31 @@
 PFA de Yasmine ANWAR et Fadwa ZARII — EMSI Casablanca Centre, 2026–2027.
 
 **Section 3.1, C3-05 à C3-08 et C3-15 à C3-17 validées par Yasmine.**
-Les pages React utilisent la session/CSRF du backend. Les autres fonctionnalités
-restent hors de cette livraison ; le bouton d'envoi CSV attend son raccordement.
+**C3-09 validee et conservee localement dans `9a31a30`. C3-08B validee, y compris le correctif FileList et le parcours navigateur.**
+Les pages React utilisent la session/CSRF du backend. Le bouton CSV transmet le
+fichier original et affiche le bilan serveur. Les fonctions de suivi restent hors
+perimetre de cette livraison.
+
+## C3-08B : import React vers l'API protegee
+
+Choisir un CSV possedant `Time [s]` et `HR`, puis cliquer **Verifier et importer**.
+Le fichier original est envoye en multipart par `/api/seances/import`, avec le
+cookie de session et un jeton CSRF frais. Le panneau affiche import, reimport sans
+nouvelle mesure ou rejet 422 ; les bilans JSON historiques restent distincts.
+Les deux roles peuvent importer. Aucun rejeu automatique d'une ecriture incertaine.
+
+Pour les essais de cette livraison, utiliser **<http://localhost:5174/connexion>**,
+instance separee sur PostgreSQL de test 55434. Utiliser les memes comptes de
+demonstration ; leurs secrets restent hors Git. Ne pas effectuer les essais
+d'import sur 5173, qui reste relie a la base metier 55432 et aux 481 mesures.
+
+Dernier controle : **105 tests frontend reussis**, **18 controles HTTP reels**
+pour les deux roles, build Vite reussi et donnees SQL conservees. La livraison
+initiale comptait 221 tests ; ses preuves restent historiques. Commandes, fichiers, limites et parcours :
+[verification C3-08B](docs/verification-C3-08B.md).
+
+Les sections C3-08/C3-15/C3-16/C3-17 ci-dessous conservent les preuves historiques
+et leurs limites a la date de chacune de ces etapes.
 
 ## C3-17 : contrôles de sécurité
 
@@ -452,6 +475,6 @@ Aucun push ni fusion dans `main` n'a été effectué. `.gitignore` exclut notamm
 ## Points à valider avant la suite
 
 Voir [décisions et ambiguïtés](docs/decisions.md), notamment l'association UML de la
-configuration de simulation. Le raccordement de l'envoi CSV, les autres API métier,
-les échanges WS et les modèles attendent les prochaines tâches validées.
+configuration de simulation. Le raccordement CSV C3-08B est valide. Les autres API métier,
+les échanges WS et les modèles attendent les prochaines tâches autorisées.
 Le rapport LaTeX n'est pas modifié.

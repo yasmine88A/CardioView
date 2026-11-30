@@ -39,7 +39,7 @@ export function AuthProvider({ children, client = apiClient }) {
     const timer = setTimeout(() => controller.refresh(), remaining)
     return () => clearTimeout(timer)
   }, [controller, session.status, session.verifiedAt])
-  return <AuthContext.Provider value={{ ...session, controller }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ ...session, controller, client }}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {
