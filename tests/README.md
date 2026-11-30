@@ -150,3 +150,23 @@ dans le navigateur. Les vraies autorisations d'abonnement WebSocket restent à
 tester après implémentation des canaux.
 
 Résultats exécutés, portée des contrôles et captures : `docs/verification-C3-17.md`.
+
+
+## Verification complementaire C3-09
+
+C3-09 conserve les suites precedentes et ajoute trois cas JUnit : bilan d'import
+avec rejets relu par HTTP/SQL et reimport idempotent pour chacun des roles, puis
+rollback apres 74 insertions en preservant une seance deja commitee. Le trigger
+SQL du rollback existant est reutilise. Une attente React du champ mot de passe
+est synchronisee avec `waitFor`, sans changement du composant.
+
+Execution du 30 novembre 2026 : **101 backend + 74 frontend = 175**,
+plus **17 tests Python d'audit = 192**, tous reussis. Base de test distincte sur
+55434 via le projet Compose `cardioview-c3-09-tests`. La base metier sur 55432
+n'est utilisee qu'en lecture seule pour comparer ses 481 mesures a BIDMC 01.
+Le nouvel export SQL `database/export-bidmc-readonly.sql` emploie un instantane
+READ ONLY et conserve les decimales comme texte. Le comparateur Python C3-07
+est reutilise. Les preuves C3-17 et les exports bruts ignores sont conserves.
+
+Commandes, inventaire des tests reutilises, premier echec React corrige,
+resultats et limites : `docs/verification-C3-09.md`.

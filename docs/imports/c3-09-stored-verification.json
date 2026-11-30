@@ -1,0 +1,52 @@
+{
+  "task": "C3-09",
+  "source": "bidmc_01_Numerics.csv",
+  "sourceSha256": "27d43794cf2e7150db10e8bfe61d2bfdb26873a8f1629ffc5fbee5c9a4eb6ef5",
+  "seanceId": 1,
+  "expectedRows": 481,
+  "storedRows": 481,
+  "checks": {
+    "source_matches_c305_sha256": true,
+    "archive_bytes_match_source": true,
+    "declared_sha256_matches_source": true,
+    "all_source_rows_present": true,
+    "all_original_hr_match": true,
+    "all_original_times_match": true,
+    "all_source_indices_match": true,
+    "all_csv_lines_match": true,
+    "all_rows_belong_to_session": true,
+    "no_duplicate_indices": true,
+    "no_duplicate_times": true,
+    "technical_quality_recorded": true,
+    "imported_source_recorded": true,
+    "database_counts_match": true,
+    "source_reference_recorded": true,
+    "local_identity_inactive": true
+  },
+  "allChecksPassed": true,
+  "firstStoredRow": {
+    "seance_id": "1",
+    "index_mesure": "0",
+    "elapsed_seconds": "0",
+    "bpm": "94",
+    "csv_line_number": "2",
+    "qualite": "VALIDATED"
+  },
+  "lastStoredRow": {
+    "seance_id": "1",
+    "index_mesure": "480",
+    "elapsed_seconds": "480",
+    "bpm": "90",
+    "csv_line_number": "482",
+    "qualite": "VALIDATED"
+  },
+  "observedDate": "2026-11-30",
+  "readOnlyTransaction": true,
+  "validationReportChecks": {
+    "complete_and_importable": true,
+    "report_rows_match_stored_counters": true,
+    "accepted_rows_match_stored_measurements": true,
+    "rejection_details_match_counter": true,
+    "original_filename_preserved": true
+  }
+}

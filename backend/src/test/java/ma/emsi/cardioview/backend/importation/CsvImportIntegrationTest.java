@@ -153,28 +153,65 @@ class CsvImportIntegrationTest {
 
     @Test
     void sqlFailureAfterFirstInsertRollsBackEverything() {
-        jdbc.execute("""
-                CREATE FUNCTION cardioview.force_import_failure() RETURNS trigger LANGUAGE plpgsql AS $$
-                BEGIN
-                  IF NEW.index_mesure = 1 THEN
-                    IF NOT EXISTS (SELECT 1 FROM cardioview.mesure WHERE seance_id=NEW.seance_id AND index_mesure=0) THEN
-                      RAISE EXCEPTION 'First insert not observed';
-                    END IF;
-                    RAISE EXCEPTION 'Forced failure after first persisted measurement';
-                  END IF;
-                  RETURN NEW;
-                END $$
-                """);
-        jdbc.execute("CREATE TRIGGER force_import_failure BEFORE INSERT ON cardioview.mesure FOR EACH ROW EXECUTE FUNCTION cardioview.force_import_failure()");
+        failAtMeasurement(1);
         try {
             assertThatThrownBy(() -> local("Time [s],HR\n0,94\n1,95\n2,96\n"))
                     .isInstanceOf(DataAccessException.class)
-                    .hasMessageContaining("Forced failure after first persisted measurement");
+                    .hasMessageContaining("Forced failure at measurement index 1");
             assertEmpty();
         } finally {
             jdbc.execute("DROP TRIGGER force_import_failure ON cardioview.mesure");
             jdbc.execute("DROP FUNCTION cardioview.force_import_failure()");
         }
+    }
+
+    /** C3-09 : le rollback doit aussi fonctionner au-dela du premier batch Hibernate de 50. */
+    @Test
+    void lateSqlFailurePreservesPreviouslyCommittedImportAndAccount() {
+        var previous = local("Time [s],HR\n0,88\n1,89\n");
+        var before = storedBusinessRows();
+        StringBuilder csv = new StringBuilder("Time [s],HR\n");
+        for (int index = 0; index < 100; index++) csv.append(index).append(",94\n");
+        failAtMeasurement(74);
+        try {
+            assertThatThrownBy(() -> local(csv.toString()))
+                    .isInstanceOf(DataAccessException.class)
+                    .hasMessageContaining("Forced failure at measurement index 74");
+            assertThat(sessions.count()).isEqualTo(1);
+            assertThat(measurements.count()).isEqualTo(2);
+            assertThat(users.count()).isEqualTo(1);
+            assertThat(sessions.existsById(previous.seanceId())).isTrue();
+            assertThat(storedBusinessRows()).isEqualTo(before);
+        } finally {
+            jdbc.execute("DROP TRIGGER force_import_failure ON cardioview.mesure");
+            jdbc.execute("DROP FUNCTION cardioview.force_import_failure()");
+        }
+    }
+
+    private List<String> storedBusinessRows() {
+        // Comparaison SQL, sans relire le cache JPA ni exposer de hash de mot de passe.
+        return jdbc.queryForList("""
+                SELECT 'seance:' || to_jsonb(s)::text AS snapshot FROM cardioview.seance s
+                UNION ALL SELECT 'mesure:' || to_jsonb(m)::text FROM cardioview.mesure m
+                UNION ALL SELECT 'utilisateur:' || (to_jsonb(u) - 'password_hash')::text FROM cardioview.utilisateur u
+                ORDER BY snapshot
+                """, String.class);
+    }
+
+    private void failAtMeasurement(int index) {
+        jdbc.execute("""
+                CREATE FUNCTION cardioview.force_import_failure() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                  IF NEW.index_mesure = %d THEN
+                    IF (SELECT count(*) FROM cardioview.mesure WHERE seance_id=NEW.seance_id) <> %d THEN
+                      RAISE EXCEPTION 'Expected persisted prefix not observed';
+                    END IF;
+                    RAISE EXCEPTION 'Forced failure at measurement index %%', NEW.index_mesure;
+                  END IF;
+                  RETURN NEW;
+                END $$
+                """.formatted(index, index));
+        jdbc.execute("CREATE TRIGGER force_import_failure BEFORE INSERT ON cardioview.mesure FOR EACH ROW EXECUTE FUNCTION cardioview.force_import_failure()");
     }
 
     @Test

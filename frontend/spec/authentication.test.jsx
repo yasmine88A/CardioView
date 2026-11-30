@@ -67,7 +67,8 @@ test.each([[401, /Identifiant ou mot de passe incorrect/], [403, /vérification 
   show(server({ loginError: new ApiError(status, status ? 'REFUSED' : 'NETWORK_ERROR') }))
   await fillAndSubmit()
   expect((await screen.findByRole('alert')).textContent).toMatch(message)
-  expect(screen.getByLabelText('Mot de passe').value).toBe('')
+  // Le message du store peut etre rendu avant le setState qui efface le champ.
+  await waitFor(() => expect(screen.getByLabelText('Mot de passe').value).toBe(''))
 })
 test('déconnexion confirmée revient au formulaire et retire le profil', async () => {
   show(server({ user: responsible }), '/importation')
