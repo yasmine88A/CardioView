@@ -198,3 +198,22 @@ Ces points n'affectent pas le socle technique livré. Le rapport LaTeX est incha
 - [Spring Boot 3.5 : exigences Java/Maven](https://docs.spring.io/spring-boot/3.5/system-requirements.html)
 - [Vite : démarrage](https://vite.dev/guide/)
 - [FastAPI : serveur Uvicorn](https://fastapi.tiangolo.com/deployment/manually/)
+
+
+## C3-18 — Choix de persistance retenus après lecture du rapport actualisé
+
+La figure 3.1 du rapport « Anomalies ARIMA XGBoost » (page PDF 28) et le guide
+C3-18 précisent les points de persistance laissés ouverts plus haut :
+configuration référencée par Execution, réservée aux séances simulées et non
+partagée ; opérateur obligatoire ; plusieurs exécutions indépendantes pour
+une séance. Une exécution PREPARED n'a pas encore de date de début.
+
+V4 ajoute uniquement configuration_simulation, execution et resultat_modele,
+ainsi que la clé unique (seance.id, source) nécessaire pour garantir par FK
+la cohérence du mode. Les droits, transitions d'état et sauvegardes groupées
+restent à développer dans les tâches de services/API autorisées plus tard.
+Aucune opération UML de pilotage ou d'analyse n'est implémentée en C3-18.
+
+Voir verification-C3-18.md pour les correspondances, tests, limites et preuves.
+Les bases 55432 et 55434 restent en V3 et leurs lignes sont inchangées ;
+seule la base isolée 55435 a reçu V4. Le rapport LaTeX reste inchangé.

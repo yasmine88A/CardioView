@@ -1,0 +1,6 @@
+# Port et base dédiés : aucune écriture sur 55432/55434.
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:55435/cardioview_test_c3_18
+    username: cardioview
+    password: ${POSTGRES_PASSWORD}

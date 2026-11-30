@@ -1,0 +1,130 @@
+{
+  "task": "C3-18",
+  "purpose": "Finalisation et regression backend avant publication",
+  "baseCommit": "dfadbd7ece7971c9c63b86de98702e5aab2f693b",
+  "backend": {
+    "environment": "PostgreSQL disposable tmpfs 55436; C3-18 dedicated 55435",
+    "totals": {
+      "tests": 132,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "suites": [
+      {
+        "suite": "ma.emsi.cardioview.backend.auth.AuthenticationHttpE2eTest",
+        "tests": 15,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "ma.emsi.cardioview.backend.auth.AuthenticationIntegrationTest",
+        "tests": 22,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "ma.emsi.cardioview.backend.auth.PasswordEncodingTest",
+        "tests": 4,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "ma.emsi.cardioview.backend.BootstrapTest",
+        "tests": 4,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "ma.emsi.cardioview.backend.csv.CsvReferenceFileTest",
+        "tests": 1,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "ma.emsi.cardioview.backend.csv.CsvValidationCliTest",
+        "tests": 4,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "ma.emsi.cardioview.backend.csv.CsvValidationServiceTest",
+        "tests": 31,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "ma.emsi.cardioview.backend.importation.CsvImportIntegrationTest",
+        "tests": 15,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "ma.emsi.cardioview.backend.importation.CsvImportServiceTest",
+        "tests": 5,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "ma.emsi.cardioview.backend.persistence.ExecutionPersistenceTest",
+        "tests": 30,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "ma.emsi.cardioview.backend.persistence.PersistenceMigrationTest",
+        "tests": 1,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    ],
+    "exitCode": 0
+  },
+  "previousValidation": {
+    "passed": 80,
+    "skipped": 45
+  },
+  "reenabledHistoricalSuites": {
+    "expandedParameterizedExecutions": 52,
+    "allPassed": true
+  },
+  "dataPreservation": {
+    "55432": {
+      "readOnly": true,
+      "allFiveBusinessTableFingerprintsUnchanged": true,
+      "migrationsUnchanged": true,
+      "sessions": 1,
+      "measurements": 481
+    },
+    "55434": {
+      "readOnly": true,
+      "allFiveBusinessTableFingerprintsUnchanged": true,
+      "migrationsUnchanged": true,
+      "sessions": 5,
+      "measurements": 495
+    }
+  },
+  "disposablePostgres": {
+    "port": 55436,
+    "database": "cardioview_test_c3_07",
+    "storage": "tmpfs",
+    "persistentVolume": false,
+    "removedAfterTests": true
+  },
+  "limits": [
+    "No frontend change or rerun for C3-18",
+    "No WebSocket channels or subscription tests implemented",
+    "No replay, simulation generation, model calculation or BPM anomaly detection added"
+  ]
+}
