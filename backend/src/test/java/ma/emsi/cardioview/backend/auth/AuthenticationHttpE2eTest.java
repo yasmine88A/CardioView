@@ -203,6 +203,66 @@ class AuthenticationHttpE2eTest {
         assertThat(count("seance")).isEqualTo(1); assertThat(count("mesure")).isEqualTo(2);
         observations.add(Map.of("case", "stored data " + role, "sessions", count("seance"), "measurements", count("mesure"), "clientCreatorIgnored", true));
     }
+    /** C3-09 : bilan des rejets et lacunes conserve de HTTP jusqu'au JSONB PostgreSQL. */
+    @ParameterizedTest @ValueSource(strings = {RESPONSABLE_DONNEES, OPERATEUR_SUIVI})
+    void mixedRowsKeepExactReportProvenanceAndIndicesAcrossHttpReadsAndRetry(String role) throws Exception {
+        var client = connected("acteur", role);
+        String csv = "Time [s],HR\n0,94\n1,\n2,abc\n3,95\n3,96\n6,97\n";
+        var response = client.upload(csv, client.csrf(), 999999);
+        status("mixed rows import " + role, response, 201);
+        var receipt = body(response);
+        var report = receipt.get("validation");
+        long id = receipt.get("seanceId").asLong();
+        assertThat(receipt.get("rowsInserted").asInt()).isEqualTo(3);
+        assertThat(report.get("canProceed").asBoolean()).isTrue();
+        assertThat(report.get("allRowsRead").asBoolean()).isTrue();
+        assertThat(report.get("rowsRead").asInt()).isEqualTo(6);
+        assertThat(report.get("rowsAccepted").asInt()).isEqualTo(3);
+        assertThat(report.get("rowsRejected").asInt()).isEqualTo(3);
+        assertThat(report.get("blockingErrors").isEmpty()).isTrue();
+        assertThat(report.get("rejectedRows").size()).isEqualTo(3);
+        String[] codes = {"MISSING_VALUE", "NON_NUMERIC_VALUE", "DUPLICATE_TIME"};
+        int[] lines = {3, 4, 6};
+        for (int index = 0; index < codes.length; index++) {
+            var rejected = report.get("rejectedRows").get(index);
+            assertThat(rejected.get("line").asInt()).isEqualTo(lines[index]);
+            assertThat(rejected.get("reasons").get(0).get("code").asText()).isEqualTo(codes[index]);
+        }
+        assertThat(report.get("warnings").size()).isEqualTo(1);
+        assertThat(report.get("warnings").get(0).get("code").asText()).isEqualTo("TIME_GAP");
+        assertThat(jdbc.queryForList("select index_mesure from cardioview.mesure where seance_id=? order by index_mesure", Integer.class, id))
+                .containsExactly(0, 3, 5);
+        assertThat(jdbc.queryForList("select csv_line_number from cardioview.mesure where seance_id=? order by index_mesure", Long.class, id))
+                .containsExactly(2L, 5L, 7L);
+        assertThat(jdbc.queryForList("select elapsed_seconds::text from cardioview.mesure where seance_id=? order by index_mesure", String.class, id))
+                .containsExactly("0", "3", "6");
+        assertThat(jdbc.queryForList("select bpm::text from cardioview.mesure where seance_id=? order by index_mesure", String.class, id))
+                .containsExactly("94", "95", "97");
+        assertThat(jdbc.queryForObject("select csv_content from cardioview.seance where id=?", byte[].class, id))
+                .isEqualTo(csv.getBytes(StandardCharsets.UTF_8));
+        String sqlHash = jdbc.queryForObject("select encode(sha256(csv_content),'hex') from cardioview.seance where id=?", String.class, id);
+        assertThat(receipt.get("sha256").asText()).isEqualTo(sqlHash);
+        assertThat(bodyOfStoredReport(id)).isEqualTo(report);
+        assertThat(jdbc.queryForMap("select nb_lignes_lues,nb_lignes_rejetees,nb_mesures from cardioview.seance where id=?", id))
+                .containsEntry("nb_lignes_lues", 6L).containsEntry("nb_lignes_rejetees", 3L).containsEntry("nb_mesures", 3L);
+        var reread = client.get("/seances/" + id + "/bilan-import");
+        status("stored mixed rows report " + role, reread, 200);
+        assertThat(body(reread)).isEqualTo(receipt);
+        var repeated = client.upload(csv, client.csrf(), 999999);
+        status("mixed rows retry " + role, repeated, 200);
+        assertThat(body(repeated).get("status").asText()).isEqualTo("ALREADY_IMPORTED");
+        assertThat(body(repeated).get("seanceId").asLong()).isEqualTo(id);
+        assertThat(body(repeated).get("rowsInserted").asLong()).isZero();
+        assertThat(body(repeated).get("validation")).isEqualTo(report);
+        assertThat(bodyOfStoredReport(id)).isEqualTo(report);
+        assertThat(count("seance")).isEqualTo(1);
+        assertThat(count("mesure")).isEqualTo(3);
+    }
+
+    private JsonNode bodyOfStoredReport(long id) throws Exception {
+        return json.readTree(jdbc.queryForObject("select bilan_import::text from cardioview.seance where id=?", String.class, id));
+    }
+
     @ParameterizedTest @ValueSource(strings = {RESPONSABLE_DONNEES, OPERATEUR_SUIVI})
     void eachRoleCannotReadAnotherOwnersOrUnknownSession(String role) throws Exception {
         var owner = connected("proprietaire", role);

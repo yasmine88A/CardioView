@@ -1,0 +1,139 @@
+{
+  "task": "C3-09",
+  "observedDate": "2026-11-30",
+  "branch": "codex/c3-09-verifications",
+  "baseCommit": "8b2b6ed8117c474f7260ac77627e7230a6d5da71",
+  "backend": {
+    "totals": {
+      "tests": 101,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "suites": [
+      {
+        "name": "AuthenticationHttpE2eTest",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "AuthenticationIntegrationTest",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "PasswordEncodingTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "BootstrapTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvReferenceFileTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvValidationCliTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvValidationServiceTest",
+        "tests": 31,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvImportIntegrationTest",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvImportServiceTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "command": "mvn -B -o -pl backend verify -Dcardioview.integration=true -Dcardioview.csv=<local BIDMC CSV>",
+    "database": "cardioview_test_c3_07",
+    "port": 55434
+  },
+  "frontend": {
+    "nodeTests": 59,
+    "reactTests": 15,
+    "failures": 0,
+    "skipped": 0,
+    "initialRun": "One React timing assertion failed; waitFor added for asynchronous password-field clearing. Final full suite passed."
+  },
+  "pythonAudit": {
+    "tests": 17,
+    "failures": 0,
+    "skipped": 0
+  },
+  "totalTestsPassed": 192,
+  "newJUnitCases": 3,
+  "database": {
+    "readOnlyChecksPassed": 21,
+    "measurements": 481,
+    "seanceId": 1,
+    "allFiveBusinessTableFingerprintsUnchanged": true,
+    "migrationsUnchanged": true,
+    "counts": {
+      "users": 3,
+      "roles": 2,
+      "associations": 2,
+      "sessions": 1,
+      "measurements": 481
+    }
+  },
+  "safety": {
+    "businessDatabaseImports": 0,
+    "businessDatabaseWritesByChecks": 0,
+    "productionCodeModified": false,
+    "existingTestRefactored": true,
+    "testContainerStopped": true,
+    "noCommit": true,
+    "noPush": true,
+    "noMerge": true,
+    "noReportChange": true
+  },
+  "limits": [
+    "React import button still disabled; C3-08B not started.",
+    "WebSocket channels not implemented; subscription tests remain deferred.",
+    "No prediction model implemented or evaluated.",
+    "Existing Flyway warning for PostgreSQL 18 remains; validations and integration tests passed."
+  ],
+  "logs": [
+    "tmp/c3-09/backend-tests.log",
+    "tmp/c3-09/frontend-tests.log",
+    "tmp/c3-09/frontend-tests-final.log",
+    "tmp/c3-09/python-tests.log"
+  ],
+  "developmentServicesAtEnd": {
+    "postgresql": "healthy on 55432",
+    "backend8080": "not running",
+    "vite5173": "not running",
+    "httpIntegrationServer": "real embedded Tomcat; stopped after tests"
+  }
+}
