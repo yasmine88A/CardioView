@@ -1,9 +1,10 @@
 export class ApiError extends Error {
-  constructor(status, code) {
+  constructor(status, code, payload = null) {
     super(code)
     this.name = 'ApiError'
     this.status = status
     this.code = code
+    this.payload = payload
   }
 }
 
@@ -29,7 +30,8 @@ export function createApiClient({ baseUrl = '/api', fetchImpl = (...args) => fet
     if (response.status !== 204) {
       try { body = await response.json() } catch { /* Un proxy peut répondre en HTML. */ }
     }
-    if (!response.ok) throw new ApiError(response.status, typeof body?.code === 'string' ? body.code : 'HTTP_ERROR')
+    if (!response.ok) throw new ApiError(response.status, typeof body?.code === 'string' ? body.code : 'HTTP_ERROR',
+      path === '/seances/import' && response.status === 422 ? body : null)
     if (response.status !== 204 && body === null) throw new ApiError(response.status, 'INVALID_RESPONSE')
     return body
   }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { apiRequest } from '../lib/api.js'
+import { useAuth } from '../auth/AuthProvider.jsx'
+import { importErrorMessage, submitCsvImport } from '../lib/csvImport.js'
 import { mappingState, previewRows, readCsvFile } from '../lib/csvPreview.js'
 import { readBackendReport } from '../lib/backendReport.js'
 import ImportReportPanel from '../components/ImportReportPanel.jsx'
@@ -9,6 +10,10 @@ function UploadIcon() {
 }
 
 export default function ImportPage() {
+  const { client } = useAuth()
+  const sourceFile = useRef(null)
+  const uploadLock = useRef(null)
+  const [uploading, setUploading] = useState(false)
   const csvInput = useRef(null)
   const reportInput = useRef(null)
   const csvSequence = useRef(0)
@@ -26,10 +31,16 @@ export default function ImportPage() {
 
   useEffect(() => {
     const controller = new AbortController()
-    apiRequest('/actuator/health', { signal: controller.signal })
+    client.request('/actuator/health', { signal: controller.signal })
       .then(body => { if (!controller.signal.aborted) setHealth(body.status === 'UP' ? 'up' : 'down') })
       .catch(() => { if (!controller.signal.aborted) setHealth('down') })
     return () => controller.abort()
+  }, [client])
+
+  useEffect(() => () => {
+    csvSequence.current += 1
+    reportSequence.current += 1
+    uploadLock.current?.abort()
   }, [])
 
   function clearReport() {
@@ -40,31 +51,56 @@ export default function ImportPage() {
   }
 
   async function chooseCsv(files) {
+    if (uploadLock.current) return
+    sourceFile.current = null
     const sequence = ++csvSequence.current
     clearReport()
     setCsv(null); setTime(''); setHr(''); setError(''); setDragging(false)
     if (!files?.length) { setBusy(false); return }
     if (files.length !== 1) { setBusy(false); setError('Choisissez un seul fichier CSV à la fois.'); return }
+    // FileList est vivant : input.value = '' le vide avant la fin de la lecture.
+    const originalFile = files[0]
     setBusy(true)
     try {
-      const selected = await readCsvFile(files[0])
+      const selected = await readCsvFile(originalFile)
       if (sequence !== csvSequence.current) return
+      sourceFile.current = originalFile
       setCsv(selected); setTime(selected.defaultTime); setHr(selected.defaultHr)
     } catch (problem) { if (sequence === csvSequence.current) setError(problem.message) }
     finally { if (sequence === csvSequence.current) setBusy(false) }
   }
 
-  function changeMapping(setter, value) { clearReport(); setter(value) }
+  function changeMapping(setter, value) { if (uploadLock.current) return; clearReport(); setter(value) }
 
   async function chooseReport(file) {
-    if (!file || !csv) return
+    if (!file || !csv || uploadLock.current) return
     const sequence = ++reportSequence.current
     setReport(null); setReportError(''); setReportBusy(true)
     try {
       const loaded = await readBackendReport(file, csv)
-      if (sequence === reportSequence.current) setReport(loaded)
+      if (sequence === reportSequence.current) setReport({ ...loaded, origin: 'history' })
     } catch (problem) { if (sequence === reportSequence.current) setReportError(problem.message) }
     finally { if (sequence === reportSequence.current) setReportBusy(false) }
+  }
+
+  async function submit(event) {
+    event.preventDefault()
+    if (uploadLock.current || busy || !sourceFile.current || !mappingState(csv, time, hr).backendCompatible) return
+    const controller = new AbortController()
+    uploadLock.current = controller // Verrou synchrone, avant le premier await.
+    clearReport()
+    const sequence = reportSequence.current
+    const fileSequence = csvSequence.current
+    setUploading(true)
+    try {
+      const result = await submitCsvImport(sourceFile.current, csv, (path, options) => client.request(path, options), { signal: controller.signal })
+      if (!controller.signal.aborted && sequence === reportSequence.current && fileSequence === csvSequence.current) setReport(result)
+    } catch (problem) {
+      if (!controller.signal.aborted && sequence === reportSequence.current && fileSequence === csvSequence.current) setReportError(importErrorMessage(problem))
+    } finally {
+      if (uploadLock.current === controller) uploadLock.current = null
+      if (!controller.signal.aborted) setUploading(false)
+    }
   }
 
   const mapping = mappingState(csv, time, hr)
@@ -72,32 +108,33 @@ export default function ImportPage() {
 
   return <div className="import-page">
     <div className="import-intro"><div><h1>Importer des mesures</h1><p>Choisissez votre CSV et associez les colonnes de temps et de fréquence cardiaque.</p></div><span className={`backend-label ${health}`} role="status">{health === 'up' ? 'Backend disponible' : health === 'checking' ? 'Connexion en cours…' : 'Backend indisponible'}</span></div>
-    <p className="api-notice" id="api-import-notice"><span aria-hidden="true">i</span><span><strong>Aperçu local du CSV.</strong> L’envoi depuis cet écran reste à raccorder. Aucun CSV n’est envoyé au serveur.</span></p>
+    <p className="api-notice" id="api-import-notice"><span aria-hidden="true">i</span><span><strong>Import sécurisé.</strong> Le fichier original sera validé et enregistré par le backend après votre clic. Colonnes requises : Time [s] et HR.</span></p>
     <div className="import-grid">
-      <form className="panel import-form" aria-labelledby="file-title" onSubmit={e => e.preventDefault()}>
+      <form className="panel import-form" aria-labelledby="file-title" onSubmit={submit} aria-busy={uploading}>
         <h2 id="file-title">Fichier et colonnes</h2>
-        <input ref={csvInput} className="visually-hidden" id="csv-file" type="file" accept=".csv,text/csv" aria-label="Fichier CSV" onChange={e => { chooseCsv(e.target.files); e.target.value = '' }} />
-        <div className={`file-dropzone ${dragging ? 'dragging' : ''}`} onDragOver={e => { e.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={e => { e.preventDefault(); chooseCsv(e.dataTransfer.files) }}>
+        <input ref={csvInput} className="visually-hidden" id="csv-file" type="file" disabled={uploading} accept=".csv,text/csv" aria-label="Fichier CSV" onChange={e => { chooseCsv(e.target.files); e.target.value = '' }} />
+        <div className={`file-dropzone ${dragging ? 'dragging' : ''}`} onDragOver={e => { e.preventDefault(); if (!uploadLock.current) setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={e => { e.preventDefault(); chooseCsv(e.dataTransfer.files) }}>
           <UploadIcon />
           <strong className="file-name">{busy ? 'Lecture du fichier…' : csv ? csv.name : 'Déposez votre fichier CSV'}</strong>
           <span>{csv ? `${csv.rowCount.toLocaleString('fr-FR')} lignes détectées · ${csv.size < 1024 ? `${csv.size} octets` : `${(csv.size / 1024).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Kio`}` : 'ou sélectionnez-le sur votre ordinateur'}</span>
-          <button type="button" onClick={() => csvInput.current.click()}>{csv ? 'Changer de fichier' : 'Choisir un fichier'}</button>
+          <button type="button" disabled={uploading} onClick={() => csvInput.current.click()}>{csv ? 'Changer de fichier' : 'Choisir un fichier'}</button>
         </div>
         <p className="field-help">CSV UTF-8, séparateur virgule · 10 Mio maximum</p>
         {error && <p className="notice error" role="alert">{error}</p>}
-        <div className="mapping-field"><label htmlFor="time-column">Colonne du temps</label><select id="time-column" value={time} disabled={!csv || busy} onChange={e => changeMapping(setTime, e.target.value)}><option value="">Choisir une colonne</option>{csv?.headers.map((name, index) => <option key={index} value={name}>{name}</option>)}</select></div>
-        <div className="mapping-field"><label htmlFor="hr-column">Colonne cardiaque HR</label><select id="hr-column" value={hr} disabled={!csv || busy} onChange={e => changeMapping(setHr, e.target.value)}><option value="">Choisir une colonne</option>{csv?.headers.map((name, index) => <option key={index} value={name} disabled={['PULSE', 'PR'].includes(name.toUpperCase())}>{name}{['PULSE', 'PR'].includes(name.toUpperCase()) ? ' — distincte de HR' : ''}</option>)}</select></div>
+        <div className="mapping-field"><label htmlFor="time-column">Colonne du temps</label><select id="time-column" value={time} disabled={!csv || busy || uploading} onChange={e => changeMapping(setTime, e.target.value)}><option value="">Choisir une colonne</option>{csv?.headers.map((name, index) => <option key={index} value={name}>{name}</option>)}</select></div>
+        <div className="mapping-field"><label htmlFor="hr-column">Colonne cardiaque HR</label><select id="hr-column" value={hr} disabled={!csv || busy || uploading} onChange={e => changeMapping(setHr, e.target.value)}><option value="">Choisir une colonne</option>{csv?.headers.map((name, index) => <option key={index} value={name} disabled={['PULSE', 'PR'].includes(name.toUpperCase())}>{name}{['PULSE', 'PR'].includes(name.toUpperCase()) ? ' — distincte de HR' : ''}</option>)}</select></div>
         {csv && !mapping.valid && <p className="field-warning" role="status">Associez deux colonnes distinctes. HR ne peut pas être remplacée par PULSE ou PR.</p>}
         {mapping.valid && !mapping.backendCompatible && <p className="field-warning">Cette association sert à l’aperçu. Le validateur actuel attend les colonnes « Time [s] » et « HR ».</p>}
-        <button className="primary-button" type="button" disabled aria-describedby="api-import-notice">Vérifier et importer</button>
-        <p className="field-help">Votre session est authentifiée. Le raccordement de ce bouton à l’import serveur attend sa tâche.</p>
+        <button className="primary-button" type="submit" disabled={!csv || busy || uploading || !mapping.backendCompatible} aria-describedby="api-import-notice">{uploading ? "Importation en cours…" : "Vérifier et importer"}</button>
+        <p className="field-help">La validation serveur décide des lignes conservées. Un fichier bloqué ne crée aucune séance partielle.</p>
       </form>
       <section className="panel import-report" aria-labelledby="report-title">
-        <div className="panel-title-row"><h2 id="report-title">Bilan de validation</h2><span className="small-tag">Rapport existant</span></div>
+        <div className="panel-title-row"><h2 id="report-title">Bilan de validation</h2><span className="small-tag">{report?.origin === 'server' ? 'Réponse serveur' : report ? 'Bilan JSON historique' : 'En attente'}</span></div>
         <input ref={reportInput} className="visually-hidden" type="file" accept=".json,application/json" aria-label="Bilan JSON du backend" onChange={e => { chooseReport(e.target.files[0]); e.target.value = '' }} />
-        <ImportReportPanel key={report ? `${report.name}-${csv?.sha256}` : 'empty'} value={report} />
+        {uploading && <p role="status">Envoi et validation en cours. Ne renvoyez pas le fichier.</p>}
+        <ImportReportPanel key={report ? `${report.origin}-${report.name}-${csv?.sha256}` : 'empty'} value={report} />
         {reportError && <p className="notice error" role="alert">{reportError}</p>}
-        <button className="load-report-button" type="button" disabled={!csv || busy || reportBusy} onClick={() => reportInput.current.click()}>{reportBusy ? 'Lecture du bilan…' : 'Lire un bilan JSON du backend'}</button>
+        <button className="load-report-button" type="button" disabled={!csv || busy || reportBusy || uploading} onClick={() => reportInput.current.click()}>{reportBusy ? 'Lecture du bilan…' : 'Lire un bilan JSON historique'}</button>
         <p className="field-help">Reçus C3-07 et bilans C3-06. Un reçu avec SHA-256 doit correspondre au CSV sélectionné.</p>
       </section>
     </div>

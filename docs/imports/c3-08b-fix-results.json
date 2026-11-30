@@ -1,0 +1,65 @@
+{
+  "task": "C3-08B regression fix",
+  "observedDate": "2026-11-30",
+  "cause": "A live FileList was read after await although the input was already reset. The stable File is now captured synchronously.",
+  "nativeBrowserProbe": {
+    "browser": "Codex in-app Chromium",
+    "initialCount": 1,
+    "afterResetCount": 0,
+    "sourceMissingAfterAwait": true,
+    "stableFileRetained": true,
+    "fileName": "c3-06-mixed.csv",
+    "size": 81
+  },
+  "beforeFix": {
+    "targetedReactTestsFailed": 2,
+    "postRequests": 0
+  },
+  "afterFix": {
+    "nodeTests": 71,
+    "reactTests": 34,
+    "totalFrontendTests": 105,
+    "failures": 0,
+    "skipped": 0,
+    "viteBuildPassed": true
+  },
+  "realHttp": {
+    "checks": 18,
+    "allPassed": true,
+    "fixture": "tests/fixtures/csv/c3-06-mixed.csv",
+    "rowsRead": 7,
+    "rowsAccepted": 4,
+    "rowsRejected": 3,
+    "cookieAndCsrfPresent": true,
+    "roles": [
+      "RESPONSABLE_DONNEES",
+      "OPERATEUR_SUIVI"
+    ],
+    "sqlVerified": true
+  },
+  "businessDatabase": {
+    "port": 55432,
+    "measurements": 481,
+    "allBusinessDataUnchanged": true
+  },
+  "appBrowserVisualVerification": "Confirmed by the user: visible backend report 7/4/3 and correct reimport on test port 5174.",
+  "backendSuite": "Not rerun: backend unchanged; real protected import API exercised without clearing the test database or demonstration accounts.",
+  "safety": {
+    "noCommit": true,
+    "noPush": true,
+    "noMerge": true,
+    "noLatexChange": true,
+    "userShortcutsPreserved": true
+  },
+  "manualBrowserValidation": {
+    "source": "user confirmation in this chat",
+    "observedDate": "2026-11-30",
+    "environment": "test on localhost:5174",
+    "file": "c3-06-mixed.csv",
+    "rowsRead": 7,
+    "rowsAccepted": 4,
+    "rowsRejected": 3,
+    "rejectionReasonsVisible": true,
+    "reimportMessageConfirmed": true
+  }
+}

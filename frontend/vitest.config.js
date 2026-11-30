@@ -3,5 +3,5 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
-  test: { environment: 'jsdom', include: ['spec/**/*.test.jsx'], restoreMocks: true },
+  test: { testTimeout: 15000, environment: 'jsdom', include: ['spec/**/*.test.jsx'], restoreMocks: true },
 })

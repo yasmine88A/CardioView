@@ -1,0 +1,593 @@
+{
+  "task": "C3-08B",
+  "transport": "production frontend connector -> real Vite proxy -> Spring Boot -> isolated PostgreSQL",
+  "baseUrl": "http://localhost:5174",
+  "database": "cardioview_test_c3_07",
+  "checks": [
+    {
+      "name": "RESPONSABLE_DONNEES: anonymous profile refused",
+      "passed": true
+    },
+    {
+      "name": "RESPONSABLE_DONNEES: authenticated isolated account",
+      "passed": true
+    },
+    {
+      "name": "RESPONSABLE_DONNEES: import without CSRF refused",
+      "passed": true
+    },
+    {
+      "name": "RESPONSABLE_DONNEES: import persisted with detailed report",
+      "passed": true
+    },
+    {
+      "name": "RESPONSABLE_DONNEES: retry without new measurements",
+      "passed": true
+    },
+    {
+      "name": "RESPONSABLE_DONNEES: blocked CSV with no partial session",
+      "passed": true
+    },
+    {
+      "name": "RESPONSABLE_DONNEES: stored report matches response",
+      "passed": true
+    },
+    {
+      "name": "OPERATEUR_SUIVI: anonymous profile refused",
+      "passed": true
+    },
+    {
+      "name": "OPERATEUR_SUIVI: authenticated isolated account",
+      "passed": true
+    },
+    {
+      "name": "OPERATEUR_SUIVI: import without CSRF refused",
+      "passed": true
+    },
+    {
+      "name": "OPERATEUR_SUIVI: import persisted with detailed report",
+      "passed": true
+    },
+    {
+      "name": "OPERATEUR_SUIVI: retry without new measurements",
+      "passed": true
+    },
+    {
+      "name": "OPERATEUR_SUIVI: blocked CSV with no partial session",
+      "passed": true
+    },
+    {
+      "name": "OPERATEUR_SUIVI: stored report matches response",
+      "passed": true
+    },
+    {
+      "name": "RESPONSABLE_DONNEES: foreign session refused",
+      "passed": true
+    },
+    {
+      "name": "RESPONSABLE_DONNEES: logout closes session",
+      "passed": true
+    },
+    {
+      "name": "OPERATEUR_SUIVI: foreign session refused",
+      "passed": true
+    },
+    {
+      "name": "OPERATEUR_SUIVI: logout closes session",
+      "passed": true
+    }
+  ],
+  "http": [
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "actualStatus": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/seances/import",
+      "actualStatus": 403,
+      "sessionCookiePresent": true,
+      "csrfHeaderPresent": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/seances/import",
+      "actualStatus": 201,
+      "sessionCookiePresent": true,
+      "csrfHeaderPresent": true,
+      "receipt": {
+        "status": "IMPORTED",
+        "seanceId": 154,
+        "rowsInserted": 4,
+        "validation": {
+          "canProceed": true,
+          "allRowsRead": true,
+          "rowsRead": 7,
+          "rowsAccepted": 4,
+          "rowsRejected": 3,
+          "columns": [
+            "Time [s]",
+            "HR",
+            "PULSE"
+          ],
+          "blockingErrors": [],
+          "rejectedRows": [
+            {
+              "line": 3,
+              "reasons": [
+                {
+                  "code": "MISSING_VALUE",
+                  "line": 3,
+                  "column": "HR",
+                  "message": "La valeur est absente (aucun remplacement automatique).",
+                  "relatedLine": null
+                }
+              ]
+            },
+            {
+              "line": 4,
+              "reasons": [
+                {
+                  "code": "NON_NUMERIC_VALUE",
+                  "line": 4,
+                  "column": "HR",
+                  "message": "La valeur n'est pas un nombre décimal valide.",
+                  "relatedLine": null
+                }
+              ]
+            },
+            {
+              "line": 6,
+              "reasons": [
+                {
+                  "code": "DUPLICATE_TIME",
+                  "line": 6,
+                  "column": "Time [s]",
+                  "message": "Cet instant est déjà présent dans le fichier.",
+                  "relatedLine": 5
+                }
+              ]
+            }
+          ],
+          "warnings": [
+            {
+              "code": "TIME_GAP",
+              "line": 8,
+              "column": "Time [s]",
+              "message": "Écart de 2 secondes entre deux instants présents ; aucune mesure ajoutée.",
+              "relatedLine": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/seances/import",
+      "actualStatus": 200,
+      "sessionCookiePresent": true,
+      "csrfHeaderPresent": true,
+      "receipt": {
+        "status": "ALREADY_IMPORTED",
+        "seanceId": 154,
+        "rowsInserted": 0,
+        "validation": {
+          "canProceed": true,
+          "allRowsRead": true,
+          "rowsRead": 7,
+          "rowsAccepted": 4,
+          "rowsRejected": 3,
+          "columns": [
+            "Time [s]",
+            "HR",
+            "PULSE"
+          ],
+          "blockingErrors": [],
+          "rejectedRows": [
+            {
+              "line": 3,
+              "reasons": [
+                {
+                  "code": "MISSING_VALUE",
+                  "line": 3,
+                  "column": "HR",
+                  "message": "La valeur est absente (aucun remplacement automatique).",
+                  "relatedLine": null
+                }
+              ]
+            },
+            {
+              "line": 4,
+              "reasons": [
+                {
+                  "code": "NON_NUMERIC_VALUE",
+                  "line": 4,
+                  "column": "HR",
+                  "message": "La valeur n'est pas un nombre décimal valide.",
+                  "relatedLine": null
+                }
+              ]
+            },
+            {
+              "line": 6,
+              "reasons": [
+                {
+                  "code": "DUPLICATE_TIME",
+                  "line": 6,
+                  "column": "Time [s]",
+                  "message": "Cet instant est déjà présent dans le fichier.",
+                  "relatedLine": 5
+                }
+              ]
+            }
+          ],
+          "warnings": [
+            {
+              "code": "TIME_GAP",
+              "line": 8,
+              "column": "Time [s]",
+              "message": "Écart de 2 secondes entre deux instants présents ; aucune mesure ajoutée.",
+              "relatedLine": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/seances/import",
+      "actualStatus": 422,
+      "sessionCookiePresent": true,
+      "csrfHeaderPresent": true,
+      "receipt": {
+        "status": "REJECTED",
+        "seanceId": null,
+        "rowsInserted": 0,
+        "validation": {
+          "canProceed": false,
+          "allRowsRead": true,
+          "rowsRead": 2,
+          "rowsAccepted": 1,
+          "rowsRejected": 1,
+          "columns": [
+            "Time [s]",
+            "HR"
+          ],
+          "blockingErrors": [
+            {
+              "code": "BACKWARDS_TIME",
+              "line": 3,
+              "column": "Time [s]",
+              "message": "Le temps revient avant un instant déjà rencontré ; le fichier entier est bloqué.",
+              "relatedLine": 2
+            }
+          ],
+          "rejectedRows": [
+            {
+              "line": 3,
+              "reasons": [
+                {
+                  "code": "BACKWARDS_TIME",
+                  "line": 3,
+                  "column": "Time [s]",
+                  "message": "Le temps revient avant un instant déjà rencontré ; le fichier entier est bloqué.",
+                  "relatedLine": 2
+                }
+              ]
+            }
+          ],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/seances/154/bilan-import",
+      "actualStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "actualStatus": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/seances/import",
+      "actualStatus": 403,
+      "sessionCookiePresent": true,
+      "csrfHeaderPresent": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/seances/import",
+      "actualStatus": 201,
+      "sessionCookiePresent": true,
+      "csrfHeaderPresent": true,
+      "receipt": {
+        "status": "IMPORTED",
+        "seanceId": 155,
+        "rowsInserted": 4,
+        "validation": {
+          "canProceed": true,
+          "allRowsRead": true,
+          "rowsRead": 7,
+          "rowsAccepted": 4,
+          "rowsRejected": 3,
+          "columns": [
+            "Time [s]",
+            "HR",
+            "PULSE"
+          ],
+          "blockingErrors": [],
+          "rejectedRows": [
+            {
+              "line": 3,
+              "reasons": [
+                {
+                  "code": "MISSING_VALUE",
+                  "line": 3,
+                  "column": "HR",
+                  "message": "La valeur est absente (aucun remplacement automatique).",
+                  "relatedLine": null
+                }
+              ]
+            },
+            {
+              "line": 4,
+              "reasons": [
+                {
+                  "code": "NON_NUMERIC_VALUE",
+                  "line": 4,
+                  "column": "HR",
+                  "message": "La valeur n'est pas un nombre décimal valide.",
+                  "relatedLine": null
+                }
+              ]
+            },
+            {
+              "line": 6,
+              "reasons": [
+                {
+                  "code": "DUPLICATE_TIME",
+                  "line": 6,
+                  "column": "Time [s]",
+                  "message": "Cet instant est déjà présent dans le fichier.",
+                  "relatedLine": 5
+                }
+              ]
+            }
+          ],
+          "warnings": [
+            {
+              "code": "TIME_GAP",
+              "line": 8,
+              "column": "Time [s]",
+              "message": "Écart de 2 secondes entre deux instants présents ; aucune mesure ajoutée.",
+              "relatedLine": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/seances/import",
+      "actualStatus": 200,
+      "sessionCookiePresent": true,
+      "csrfHeaderPresent": true,
+      "receipt": {
+        "status": "ALREADY_IMPORTED",
+        "seanceId": 155,
+        "rowsInserted": 0,
+        "validation": {
+          "canProceed": true,
+          "allRowsRead": true,
+          "rowsRead": 7,
+          "rowsAccepted": 4,
+          "rowsRejected": 3,
+          "columns": [
+            "Time [s]",
+            "HR",
+            "PULSE"
+          ],
+          "blockingErrors": [],
+          "rejectedRows": [
+            {
+              "line": 3,
+              "reasons": [
+                {
+                  "code": "MISSING_VALUE",
+                  "line": 3,
+                  "column": "HR",
+                  "message": "La valeur est absente (aucun remplacement automatique).",
+                  "relatedLine": null
+                }
+              ]
+            },
+            {
+              "line": 4,
+              "reasons": [
+                {
+                  "code": "NON_NUMERIC_VALUE",
+                  "line": 4,
+                  "column": "HR",
+                  "message": "La valeur n'est pas un nombre décimal valide.",
+                  "relatedLine": null
+                }
+              ]
+            },
+            {
+              "line": 6,
+              "reasons": [
+                {
+                  "code": "DUPLICATE_TIME",
+                  "line": 6,
+                  "column": "Time [s]",
+                  "message": "Cet instant est déjà présent dans le fichier.",
+                  "relatedLine": 5
+                }
+              ]
+            }
+          ],
+          "warnings": [
+            {
+              "code": "TIME_GAP",
+              "line": 8,
+              "column": "Time [s]",
+              "message": "Écart de 2 secondes entre deux instants présents ; aucune mesure ajoutée.",
+              "relatedLine": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/seances/import",
+      "actualStatus": 422,
+      "sessionCookiePresent": true,
+      "csrfHeaderPresent": true,
+      "receipt": {
+        "status": "REJECTED",
+        "seanceId": null,
+        "rowsInserted": 0,
+        "validation": {
+          "canProceed": false,
+          "allRowsRead": true,
+          "rowsRead": 2,
+          "rowsAccepted": 1,
+          "rowsRejected": 1,
+          "columns": [
+            "Time [s]",
+            "HR"
+          ],
+          "blockingErrors": [
+            {
+              "code": "BACKWARDS_TIME",
+              "line": 3,
+              "column": "Time [s]",
+              "message": "Le temps revient avant un instant déjà rencontré ; le fichier entier est bloqué.",
+              "relatedLine": 2
+            }
+          ],
+          "rejectedRows": [
+            {
+              "line": 3,
+              "reasons": [
+                {
+                  "code": "BACKWARDS_TIME",
+                  "line": 3,
+                  "column": "Time [s]",
+                  "message": "Le temps revient avant un instant déjà rencontré ; le fichier entier est bloqué.",
+                  "relatedLine": 2
+                }
+              ]
+            }
+          ],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/seances/155/bilan-import",
+      "actualStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/seances/155/bilan-import",
+      "actualStatus": 403
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "actualStatus": 204
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "actualStatus": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/seances/154/bilan-import",
+      "actualStatus": 403
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "actualStatus": 204
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "actualStatus": 401
+    }
+  ],
+  "importedTestSessionIds": [
+    154,
+    155
+  ],
+  "allChecksPassed": true
+}

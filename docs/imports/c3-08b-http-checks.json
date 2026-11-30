@@ -1,0 +1,237 @@
+{
+  "task": "C3-08B",
+  "transport": "production frontend connector -> real Vite proxy -> Spring Boot -> isolated PostgreSQL",
+  "baseUrl": "http://localhost:5174",
+  "database": "cardioview_test_c3_07",
+  "checks": [
+    {
+      "name": "RESPONSABLE_DONNEES: anonymous profile refused",
+      "passed": true
+    },
+    {
+      "name": "RESPONSABLE_DONNEES: authenticated isolated account",
+      "passed": true
+    },
+    {
+      "name": "RESPONSABLE_DONNEES: import without CSRF refused",
+      "passed": true
+    },
+    {
+      "name": "RESPONSABLE_DONNEES: import persisted with detailed report",
+      "passed": true
+    },
+    {
+      "name": "RESPONSABLE_DONNEES: retry without new measurements",
+      "passed": true
+    },
+    {
+      "name": "RESPONSABLE_DONNEES: blocked CSV with no partial session",
+      "passed": true
+    },
+    {
+      "name": "RESPONSABLE_DONNEES: stored report matches response",
+      "passed": true
+    },
+    {
+      "name": "OPERATEUR_SUIVI: anonymous profile refused",
+      "passed": true
+    },
+    {
+      "name": "OPERATEUR_SUIVI: authenticated isolated account",
+      "passed": true
+    },
+    {
+      "name": "OPERATEUR_SUIVI: import without CSRF refused",
+      "passed": true
+    },
+    {
+      "name": "OPERATEUR_SUIVI: import persisted with detailed report",
+      "passed": true
+    },
+    {
+      "name": "OPERATEUR_SUIVI: retry without new measurements",
+      "passed": true
+    },
+    {
+      "name": "OPERATEUR_SUIVI: blocked CSV with no partial session",
+      "passed": true
+    },
+    {
+      "name": "OPERATEUR_SUIVI: stored report matches response",
+      "passed": true
+    },
+    {
+      "name": "RESPONSABLE_DONNEES: foreign session refused",
+      "passed": true
+    },
+    {
+      "name": "RESPONSABLE_DONNEES: logout closes session",
+      "passed": true
+    },
+    {
+      "name": "OPERATEUR_SUIVI: foreign session refused",
+      "passed": true
+    },
+    {
+      "name": "OPERATEUR_SUIVI: logout closes session",
+      "passed": true
+    }
+  ],
+  "http": [
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "actualStatus": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/seances/import",
+      "actualStatus": 403
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/seances/import",
+      "actualStatus": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/seances/import",
+      "actualStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/seances/import",
+      "actualStatus": 422
+    },
+    {
+      "method": "GET",
+      "path": "/api/seances/152/bilan-import",
+      "actualStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "actualStatus": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/seances/import",
+      "actualStatus": 403
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/seances/import",
+      "actualStatus": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/seances/import",
+      "actualStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/seances/import",
+      "actualStatus": 422
+    },
+    {
+      "method": "GET",
+      "path": "/api/seances/153/bilan-import",
+      "actualStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/seances/153/bilan-import",
+      "actualStatus": 403
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "actualStatus": 204
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "actualStatus": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/seances/152/bilan-import",
+      "actualStatus": 403
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "actualStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "actualStatus": 204
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "actualStatus": 401
+    }
+  ],
+  "importedTestSessionIds": [
+    152,
+    153
+  ],
+  "allChecksPassed": true
+}

@@ -1,0 +1,67 @@
+{
+  "task": "C3-08B final checks before local commit",
+  "observedDate": "2026-11-30",
+  "branch": "codex/c3-08b-import-react",
+  "baseCommit": "9a31a30aa8a6faaf4b556a2d926ae6052c5c88b6",
+  "frontend": {
+    "nodeTests": 71,
+    "reactTests": 34,
+    "total": 105,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "buildPassed": true,
+    "testSynchronization": "wait for authenticated form and file processing; inexpensive polling; async assertion timeout 5 seconds and test timeout 15 seconds; real WebCrypto retained"
+  },
+  "realHttp": {
+    "checks": 18,
+    "allPassed": true,
+    "roles": [
+      "RESPONSABLE_DONNEES",
+      "OPERATEUR_SUIVI"
+    ],
+    "databasePort": 55434,
+    "fixture": "c3-06-mixed.csv",
+    "counts": [
+      7,
+      4,
+      3
+    ],
+    "allRepeatedImportsInsertedZero": true
+  },
+  "manualBrowserValidation": {
+    "source": "user confirmation in this chat",
+    "observedDate": "2026-11-30",
+    "environment": "test on localhost:5174",
+    "file": "c3-06-mixed.csv",
+    "rowsRead": 7,
+    "rowsAccepted": 4,
+    "rowsRejected": 3,
+    "rejectionReasonsVisible": true,
+    "reimportMessageConfirmed": true
+  },
+  "businessDatabase": {
+    "port": 55432,
+    "sessions": 1,
+    "measurements": 481,
+    "allFiveBusinessTableFingerprintsUnchanged": true,
+    "migrationsUnchanged": true
+  },
+  "testDatabase": {
+    "allFiveBusinessTableFingerprintsUnchanged": true,
+    "notReset": true
+  },
+  "backendTests": {
+    "productionCodeUnchanged": true,
+    "integrationSuiteNotRerunToPreserveManualTestDatabase": true,
+    "lastFullBackendSuitePreviouslyPassed": 101
+  },
+  "confidentiality": {
+    "secretsAndRuntimeFilesExcluded": true,
+    "userShortcutsPreservedAndExcluded": true
+  },
+  "logs": [
+    "tmp/c3-08b-final/frontend-final-pass.log",
+    "tmp/c3-08b-final/frontend-build.log"
+  ]
+}
