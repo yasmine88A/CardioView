@@ -1,0 +1,174 @@
+{
+  "task": "C3-19",
+  "baseCommit": "efe2b837af2c9acfe1de4cd7a2732db58ee44e63",
+  "backend": {
+    "totals": {
+      "tests": 175,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "suites": [
+      {
+        "name": "AuthenticationHttpE2eTest",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "AuthenticationIntegrationTest",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "PasswordEncodingTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "BootstrapTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvReferenceFileTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvValidationCliTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvValidationServiceTest",
+        "tests": 31,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "ExecutionServiceIntegrationTest",
+        "tests": 31,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "ExecutionSnapshotTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvImportIntegrationTest",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvImportServiceTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "ExecutionPersistenceTest",
+        "tests": 30,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "PersistenceMigrationTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "newTests": 43,
+    "existingRegressionTests": 132
+  },
+  "protectedDatabases": {
+    "main": {
+      "unchanged": true,
+      "sessions": 1,
+      "measurements": 481,
+      "migrations": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    "demo": {
+      "unchanged": true,
+      "sessions": 5,
+      "measurements": 495,
+      "migrations": [
+        "1",
+        "2",
+        "3"
+      ]
+    }
+  },
+  "isolatedDatabase": {
+    "port": 55437,
+    "database": "cardioview_test_c3_19",
+    "observations": {
+      "migrations": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "sessions": 62,
+      "simulatedSessions": 48,
+      "executions": 52,
+      "configurations": 48,
+      "orphanConfigurations": 0,
+      "mismatchedSources": 0,
+      "generatedMeasurements": 0,
+      "sharedImportedSessions": 2,
+      "states": {
+        "FINISHED": 2,
+        "PAUSED": 4,
+        "STOPPED": 4,
+        "RUNNING": 16,
+        "PREPARED": 26
+      }
+    },
+    "fixtureDataOnly": true
+  },
+  "legacyRegression": {
+    "port": 55436,
+    "ephemeral": true,
+    "containerRemoved": true
+  },
+  "privateFilesAndShortcutsUnchanged": true,
+  "frontendChangedOrRetested": false,
+  "noSchemaChange": true,
+  "noNewHttpRoute": true,
+  "publicationVerification": {
+    "date": "2026-12-01",
+    "testsRerun": true,
+    "passed": 175,
+    "validatedCodeUnchanged": true,
+    "protectedDatabasesUnchanged": true,
+    "legacyContainerRemovalVerified": true
+  }
+}

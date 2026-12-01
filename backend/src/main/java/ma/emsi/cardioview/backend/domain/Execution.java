@@ -44,6 +44,33 @@ public class Execution {
         this.positionCourante = 0;
     }
 
+    public ExecutionSnapshot snapshot() {
+        return new ExecutionSnapshot(etat, positionCourante, dateDebut, dateFin);
+    }
+
+    /** Contrôle d'intégrité d'un état à stocker, sans exécuter de commande ni avancer le curseur. */
+    public void conserverEtat(ExecutionSnapshot next) {
+        Objects.requireNonNull(next, "État obligatoire");
+        ExecutionSnapshot current = snapshot();
+        boolean terminal = etat == EtatExecution.STOPPED || etat == EtatExecution.FINISHED;
+        boolean allowed = etat == next.etat()
+                || (etat == EtatExecution.PREPARED && next.etat() == EtatExecution.RUNNING)
+                || (etat == EtatExecution.RUNNING && next.etat() != EtatExecution.PREPARED)
+                || (etat == EtatExecution.PAUSED && (next.etat() == EtatExecution.RUNNING
+                    || next.etat() == EtatExecution.STOPPED || next.etat() == EtatExecution.FINISHED));
+        if (!allowed || (terminal && !current.equals(next))
+                || next.positionCourante() < positionCourante
+                || ((etat == EtatExecution.PAUSED || next.etat() == EtatExecution.PAUSED)
+                    && next.positionCourante() != positionCourante)
+                || (dateDebut != null && !dateDebut.equals(next.dateDebut()))) {
+            throw new IllegalArgumentException("L'instantané ne respecte pas l'état, la position ou les dates conservés.");
+        }
+        etat = next.etat();
+        positionCourante = next.positionCourante();
+        dateDebut = next.dateDebut();
+        dateFin = next.dateFin();
+    }
+
     public Long getId() { return id; }
     public Seance getSeance() { return seance; }
     public Utilisateur getOperateur() { return operateur; }

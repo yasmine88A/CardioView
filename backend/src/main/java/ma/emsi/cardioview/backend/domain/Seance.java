@@ -60,6 +60,16 @@ public class Seance {
         this.nbMesures = report.rowsAccepted();
     }
 
+    /** Source artificielle préparée sans fichier CSV ni mesure générée. */
+    public static Seance simulee(Utilisateur createur) {
+        Seance session = new Seance();
+        session.createur = java.util.Objects.requireNonNull(createur, "Créateur obligatoire");
+        session.source = SourceType.SIMULATED;
+        session.dateCreation = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
+        session.nbMesures = 0L;
+        return session;
+    }
+
     public Long getId() { return id; }
     public Utilisateur getCreateur() { return createur; }
     public SourceType getSource() { return source; }
@@ -68,7 +78,7 @@ public class Seance {
     public String getNomFichier() { return nomFichier; }
     public String getReferenceSource() { return referenceSource; }
     public String getCsvSha256() { return csvSha256; }
-    public byte[] getCsvContent() { return csvContent.clone(); }
+    public byte[] getCsvContent() { return csvContent == null ? null : csvContent.clone(); }
     public CsvValidationReport getBilanImport() { return bilanImport; }
     public Long getNbMesures() { return nbMesures; }
 }
