@@ -1,0 +1,33 @@
+name: cardioview-c3-19-tests
+services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: cardioview_test_c3_19
+      POSTGRES_USER: cardioview
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD requis dans .env}
+    ports:
+      - "127.0.0.1:55437:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cardioview -d cardioview_test_c3_19"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  postgres-legacy:
+    profiles: ["legacy"]
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: cardioview_test_c3_07
+      POSTGRES_USER: cardioview
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD requis dans .env}
+    ports:
+      - "127.0.0.1:55436:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cardioview -d cardioview_test_c3_07"]
+      interval: 2s
+      timeout: 5s
+      retries: 30

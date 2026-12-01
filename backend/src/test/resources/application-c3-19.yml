@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:55437/cardioview_test_c3_19
+    username: cardioview
+    password: ${POSTGRES_PASSWORD}
