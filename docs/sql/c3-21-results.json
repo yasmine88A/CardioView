@@ -1,0 +1,160 @@
+{
+  "task": "C3-21",
+  "scope": "REST preparation and session list",
+  "baseCommit": "fdc257cd67d51d0b67eadeacc64e0ddfa6ff3d74",
+  "backend": {
+    "totals": {
+      "tests": 225,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "suites": [
+      {
+        "name": "AuthenticationHttpE2eTest",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "AuthenticationIntegrationTest",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "PasswordEncodingTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "BootstrapTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvReferenceFileTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvValidationCliTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvValidationServiceTest",
+        "tests": 31,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "ExecutionServiceIntegrationTest",
+        "tests": 31,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "ExecutionSnapshotTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "PreparationApiIntegrationTest",
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvImportIntegrationTest",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvImportServiceTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "ExecutionPersistenceTest",
+        "tests": 30,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "PersistenceMigrationTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "IsolatedPostgresTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "SqlVerificationIntegrationTest",
+        "tests": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "restTests": 20,
+  "regressionTests": 205,
+  "testPostgres": {
+    "port": 55438,
+    "database": "cardioview_test_c3_21",
+    "migrationsApplied": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "removedAfterEvidence": true
+  },
+  "protectedDatabases": {
+    "55434": {
+      "port": 55434,
+      "status": "NOT_EXECUTED",
+      "reason": "Stopped tmpfs container; user requested no touch; 495 measurements not reverified"
+    },
+    "55432": {
+      "status": "PASSED",
+      "readOnly": true,
+      "unchanged": true,
+      "sessions": 1,
+      "measurements": 481,
+      "migrations": [
+        "1",
+        "2",
+        "3"
+      ]
+    }
+  },
+  "frontendTested": false
+}

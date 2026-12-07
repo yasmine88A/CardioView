@@ -1,4 +1,5 @@
 """C3-20: fresh PostgreSQL on 55438, real SQL evidence, no access to 55434."""
+import argparse
 import datetime as dt
 import json
 import os
@@ -49,7 +50,7 @@ def protected_snapshot():
     return snapshot
 
 
-def run():
+def run(include_rest):
     print("C3-20 evidence: " + str(OUTPUT), flush=True)
     before = protected_snapshot()
     save("main-before.json", before)
@@ -86,7 +87,10 @@ def run():
             raise RuntimeError("Expected tmpfs, no persistent volume")
         if info["Config"]["Labels"].get("com.docker.compose.project") != PROJECT:
             raise RuntimeError("Unexpected disposable owner")
-        for database in ("cardioview_test_c3_07", "cardioview_test_c3_18", "cardioview_test_c3_19"):
+        databases = ["cardioview_test_c3_07", "cardioview_test_c3_18", "cardioview_test_c3_19"]
+        if include_rest:
+            databases.append("cardioview_test_c3_21")
+        for database in databases:
             checked(["docker", "exec", container, "psql", "-X", "-U", "cardioview", "-d", "postgres",
                      "-v", "ON_ERROR_STOP=1", "-c", "CREATE DATABASE " + database])
         url = "jdbc:postgresql://127.0.0.1:55438/cardioview_test_c3_07"
@@ -96,6 +100,8 @@ def run():
                  "-Dcardioview.test.port=55438", "-Dcardioview.c320.evidence=" + str(OUTPUT),
                  "-Dspring.datasource.url=" + url, "-Dspring.datasource.username=cardioview",
                  "-Dspring.flyway.url=" + url, "-Dspring.flyway.user=cardioview"]
+        if include_rest:
+            maven.append("-Dcardioview.c321.integration=true")
         sample = ROOT / "data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv"
         if sample.exists():
             maven.append("-Dcardioview.csv=" + str(sample))
@@ -106,6 +112,8 @@ def run():
         suites = []
         for path in sorted((ROOT / "backend/target/surefire-reports").glob("TEST-*.xml")):
             report = ET.parse(path).getroot()
+            if not include_rest and report.get("name", "").endswith(".PreparationApiIntegrationTest"):
+                continue  # Suite REST opt-in, hors des totaux C3-20.
             counts = {key: int(report.get(key, "0")) for key in totals}
             for key in totals:
                 totals[key] += counts[key]
@@ -121,7 +129,7 @@ def run():
             raise RuntimeError("Independent psql result differs from JUnit SQL read")
         save("sql-results.json", report)
         rejections = json.loads((OUTPUT / "constraint-rejections.json").read_text(encoding="utf8"))
-        summary = {"task": "C3-20", "backend": {"totals": totals, "suites": suites},
+        summary = {"task": "C3-21" if include_rest else "C3-20", "backend": {"totals": totals, "suites": suites},
                    "isolatedDatabase": {"port": PORT, "tmpfs": True, "freshProject": True},
                    "sql": report, "constraintRejections": rejections,
                    "functionalChecksNotExecuted": [
@@ -158,7 +166,9 @@ def run():
 
 if __name__ == "__main__":
     try:
-        run()
+        parser = argparse.ArgumentParser()
+        parser.add_argument("--rest", action="store_true", help="Include the C3-21 REST integration suite")
+        run(parser.parse_args().rest)
     except Exception as error:
         # Do not print environment, connection strings with credentials or Docker inspect data.
         print(type(error).__name__ + ": " + str(error), file=sys.stderr)

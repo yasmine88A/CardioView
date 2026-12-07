@@ -49,7 +49,7 @@ public class ExecutionService {
         access.requireSuiviAccess(seanceId);
         Seance session = sessions.findById(seanceId).orElseThrow(ExecutionService::denied);
         if (!session.estImportee()) {
-            throw new IllegalArgumentException("La séance sélectionnée doit être importée.");
+            throw new IncompatibleSessionSource();
         }
         // La séance, son bilan et ses mesures restent partagés et inchangés.
         return view(executions.saveAndFlush(new Execution(session, operator, null)));
@@ -95,6 +95,10 @@ public class ExecutionService {
         if (!operator.isActif() || !operator.possedeRole(Role.OPERATEUR_SUIVI)
                 || !operator.getLogin().equals(principal.getUsername())) { throw denied(); }
         return operator;
+    }
+
+    public static final class IncompatibleSessionSource extends IllegalArgumentException {
+        public IncompatibleSessionSource() { super("La séance sélectionnée doit être importée."); }
     }
 
     private static AccessDeniedException denied() {
