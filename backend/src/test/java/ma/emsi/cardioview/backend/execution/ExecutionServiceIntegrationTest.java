@@ -17,6 +17,9 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import ma.emsi.cardioview.backend.support.IsolatedPostgres;
 
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
@@ -29,16 +32,15 @@ import static ma.emsi.cardioview.backend.domain.Role.*;
 import static org.assertj.core.api.Assertions.*;
 
 /** Aucun @Transactional englobant : commits et rollbacks réels, fixtures uniques, aucun TRUNCATE. */
-@SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:postgresql://127.0.0.1:55437/cardioview_test_c3_19",
-        "spring.datasource.username=cardioview",
-        "spring.flyway.url=jdbc:postgresql://127.0.0.1:55437/cardioview_test_c3_19",
-        "spring.flyway.user=cardioview",
-        "spring.flyway.password=${POSTGRES_PASSWORD}"
-})
+@SpringBootTest
 @ActiveProfiles("c3-19")
 @EnabledIfSystemProperty(named = "cardioview.c319.integration", matches = "true")
 class ExecutionServiceIntegrationTest {
+    @DynamicPropertySource
+    static void isolatedPostgres(DynamicPropertyRegistry properties) {
+        IsolatedPostgres.configure(properties, "cardioview_test_c3_19", 55437);
+    }
+
     @Autowired ExecutionService service;
     @Autowired AuthorizedImportService imports;
     @Autowired UtilisateurRepository users;
