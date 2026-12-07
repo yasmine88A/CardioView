@@ -1,6 +1,7 @@
 package ma.emsi.cardioview.backend.persistence;
 
 import org.flywaydb.core.Flyway;
+import ma.emsi.cardioview.backend.support.IsolatedPostgres;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
@@ -19,12 +20,11 @@ class PersistenceMigrationTest {
         String password = System.getenv("POSTGRES_PASSWORD");
         assertThat(password).as("POSTGRES_PASSWORD fourni hors Git").isNotBlank();
         String database = "cardioview_test_c3_18_upgrade_" + UUID.randomUUID().toString().replace("-", "");
-        String prefix = "jdbc:postgresql://127.0.0.1:55435/";
-        try (Connection admin = DriverManager.getConnection(prefix + "postgres", "cardioview", password);
+        String url = IsolatedPostgres.jdbcUrl(database, 55435);
+        try (Connection admin = DriverManager.getConnection(IsolatedPostgres.jdbcUrl("postgres", 55435), "cardioview", password);
              Statement sql = admin.createStatement()) {
             sql.execute("CREATE DATABASE " + database);
         }
-        String url = prefix + database;
         Flyway before = Flyway.configure().dataSource(url, "cardioview", password)
                 .defaultSchema("cardioview").schemas("cardioview").target("3").load();
         assertThat(before.migrate().migrationsExecuted).isEqualTo(3);

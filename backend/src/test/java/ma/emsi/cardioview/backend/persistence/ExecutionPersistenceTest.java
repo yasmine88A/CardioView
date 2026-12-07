@@ -14,6 +14,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import ma.emsi.cardioview.backend.support.IsolatedPostgres;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.ByteArrayInputStream;
@@ -26,17 +29,16 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.*;
 
 /** Chaque test annule uniquement ses propres fixtures ; aucun nettoyage des données existantes. */
-@SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:postgresql://127.0.0.1:55435/cardioview_test_c3_18",
-        "spring.datasource.username=cardioview",
-        "spring.flyway.url=jdbc:postgresql://127.0.0.1:55435/cardioview_test_c3_18",
-        "spring.flyway.user=cardioview",
-        "spring.flyway.password=${POSTGRES_PASSWORD}"
-})
+@SpringBootTest
 @ActiveProfiles("c3-18")
 @EnabledIfSystemProperty(named = "cardioview.c318.integration", matches = "true")
 @Transactional
 class ExecutionPersistenceTest {
+    @DynamicPropertySource
+    static void isolatedPostgres(DynamicPropertyRegistry properties) {
+        IsolatedPostgres.configure(properties, "cardioview_test_c3_18", 55435);
+    }
+
     @Autowired private EntityManager em;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private UtilisateurRepository users;

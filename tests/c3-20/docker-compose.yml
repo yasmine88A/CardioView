@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: cardioview_test_c3_20
+      POSTGRES_USER: cardioview
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD requis dans .env}
+    ports:
+      - "127.0.0.1:55438:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cardioview -d cardioview_test_c3_20"]
+      interval: 2s
+      timeout: 5s
+      retries: 30

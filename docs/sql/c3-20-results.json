@@ -1,0 +1,696 @@
+{
+  "task": "C3-20",
+  "backend": {
+    "totals": {
+      "tests": 205,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "suites": [
+      {
+        "name": "AuthenticationHttpE2eTest",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "AuthenticationIntegrationTest",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "PasswordEncodingTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "BootstrapTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvReferenceFileTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvValidationCliTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvValidationServiceTest",
+        "tests": 31,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "ExecutionServiceIntegrationTest",
+        "tests": 31,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "ExecutionSnapshotTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvImportIntegrationTest",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "CsvImportServiceTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "ExecutionPersistenceTest",
+        "tests": 30,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "PersistenceMigrationTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "IsolatedPostgresTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "SqlVerificationIntegrationTest",
+        "tests": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "isolatedDatabase": {
+    "port": 55438,
+    "tmpfs": true,
+    "freshProject": true,
+    "removedAfterEvidence": true
+  },
+  "sql": {
+    "counts": {
+      "sessions": 2,
+      "executions": 3,
+      "measurements": 4,
+      "configurations": 1
+    },
+    "imports": [
+      {
+        "sha256": "07fb91d2e3233bc819b03bc917f1cb3ff56b1ac71a81b07f9cfd1aa8598d56e2",
+        "source": "IMPORTED",
+        "filename": "c3-06-mixed.csv",
+        "rowsRead": 7,
+        "seanceId": 1,
+        "canProceed": true,
+        "executions": 2,
+        "rowsAccepted": 4,
+        "rowsRejected": 3,
+        "rejectionCodes": [
+          "MISSING_VALUE",
+          "NON_NUMERIC_VALUE",
+          "DUPLICATE_TIME"
+        ],
+        "reportRowsRead": 7,
+        "reportRowsAccepted": 4,
+        "reportRowsRejected": 3,
+        "storedMeasurements": 4,
+        "archiveSha256Matches": true,
+        "reportRejectionDetails": 3
+      }
+    ],
+    "database": "cardioview_test_c3_20",
+    "integrity": {
+      "orphanResults": 0,
+      "orphanSessions": 0,
+      "orphanUserRoles": 0,
+      "invalidSnapshots": 0,
+      "duplicatedImports": 0,
+      "mismatchedSources": 0,
+      "orphanMeasurements": 0,
+      "orphanConfigurations": 0,
+      "sharedConfigurations": 0,
+      "simulatedMeasurements": 0,
+      "duplicatedMeasureTimes": 0,
+      "importCountersMismatch": 0,
+      "orphanExecutionSessions": 0,
+      "duplicatedMeasureIndexes": 0,
+      "invalidConfigurationMode": 0,
+      "orphanExecutionOperators": 0
+    },
+    "executions": [
+      {
+        "id": 1,
+        "end": null,
+        "mode": "SIMULATED",
+        "start": null,
+        "state": "PREPARED",
+        "position": 0,
+        "seanceId": 2,
+        "operatorId": 1
+      },
+      {
+        "id": 2,
+        "end": "2026-12-07T00:15:37.297553",
+        "mode": "IMPORTED",
+        "start": "2026-12-07T00:15:33.297553",
+        "state": "STOPPED",
+        "position": 3,
+        "seanceId": 1,
+        "operatorId": 1
+      },
+      {
+        "id": 3,
+        "end": null,
+        "mode": "IMPORTED",
+        "start": null,
+        "state": "PREPARED",
+        "position": 0,
+        "seanceId": 1,
+        "operatorId": 1
+      }
+    ],
+    "migrations": [
+      {
+        "success": true,
+        "version": "1"
+      },
+      {
+        "success": true,
+        "version": "2"
+      },
+      {
+        "success": true,
+        "version": "3"
+      },
+      {
+        "success": true,
+        "version": "4"
+      }
+    ],
+    "configurations": [
+      {
+        "id": 1,
+        "seed": 42,
+        "state": "PREPARED",
+        "source": "SIMULATED",
+        "position": 0,
+        "scenario": "STABLE",
+        "seanceId": 2,
+        "initialBpm": 75.125,
+        "executionId": 1,
+        "durationSeconds": 120,
+        "intervalSeconds": 2
+      }
+    ],
+    "measurementSample": [
+      {
+        "bpm": 94,
+        "qualite": "VALIDATED",
+        "seance_id": 1,
+        "index_mesure": 0,
+        "csv_line_number": 2,
+        "elapsed_seconds": 0
+      },
+      {
+        "bpm": 95,
+        "qualite": "VALIDATED",
+        "seance_id": 1,
+        "index_mesure": 3,
+        "csv_line_number": 5,
+        "elapsed_seconds": 3
+      },
+      {
+        "bpm": 96,
+        "qualite": "VALIDATED",
+        "seance_id": 1,
+        "index_mesure": 5,
+        "csv_line_number": 7,
+        "elapsed_seconds": 4
+      },
+      {
+        "bpm": 97,
+        "qualite": "VALIDATED",
+        "seance_id": 1,
+        "index_mesure": 6,
+        "csv_line_number": 8,
+        "elapsed_seconds": 6
+      }
+    ],
+    "validatedConstraints": [
+      {
+        "name": "ck_configuration_bpm",
+        "type": "c",
+        "table": "configuration_simulation",
+        "validated": true
+      },
+      {
+        "name": "ck_configuration_duree",
+        "type": "c",
+        "table": "configuration_simulation",
+        "validated": true
+      },
+      {
+        "name": "ck_configuration_intervalle",
+        "type": "c",
+        "table": "configuration_simulation",
+        "validated": true
+      },
+      {
+        "name": "ck_configuration_scenario",
+        "type": "c",
+        "table": "configuration_simulation",
+        "validated": true
+      },
+      {
+        "name": "configuration_simulation_pkey",
+        "type": "p",
+        "table": "configuration_simulation",
+        "validated": true
+      },
+      {
+        "name": "ck_execution_configuration",
+        "type": "c",
+        "table": "execution",
+        "validated": true
+      },
+      {
+        "name": "ck_execution_dates",
+        "type": "c",
+        "table": "execution",
+        "validated": true
+      },
+      {
+        "name": "ck_execution_etat",
+        "type": "c",
+        "table": "execution",
+        "validated": true
+      },
+      {
+        "name": "ck_execution_position",
+        "type": "c",
+        "table": "execution",
+        "validated": true
+      },
+      {
+        "name": "execution_pkey",
+        "type": "p",
+        "table": "execution",
+        "validated": true
+      },
+      {
+        "name": "fk_execution_configuration",
+        "type": "f",
+        "table": "execution",
+        "validated": true
+      },
+      {
+        "name": "fk_execution_operateur",
+        "type": "f",
+        "table": "execution",
+        "validated": true
+      },
+      {
+        "name": "fk_execution_seance_mode",
+        "type": "f",
+        "table": "execution",
+        "validated": true
+      },
+      {
+        "name": "uk_execution_configuration",
+        "type": "u",
+        "table": "execution",
+        "validated": true
+      },
+      {
+        "name": "flyway_schema_history_pk",
+        "type": "p",
+        "table": "flyway_schema_history",
+        "validated": true
+      },
+      {
+        "name": "ck_mesure_bpm",
+        "type": "c",
+        "table": "mesure",
+        "validated": true
+      },
+      {
+        "name": "ck_mesure_index",
+        "type": "c",
+        "table": "mesure",
+        "validated": true
+      },
+      {
+        "name": "ck_mesure_ligne",
+        "type": "c",
+        "table": "mesure",
+        "validated": true
+      },
+      {
+        "name": "ck_mesure_temps",
+        "type": "c",
+        "table": "mesure",
+        "validated": true
+      },
+      {
+        "name": "fk_mesure_seance",
+        "type": "f",
+        "table": "mesure",
+        "validated": true
+      },
+      {
+        "name": "mesure_pkey",
+        "type": "p",
+        "table": "mesure",
+        "validated": true
+      },
+      {
+        "name": "uk_mesure_seance_index",
+        "type": "u",
+        "table": "mesure",
+        "validated": true
+      },
+      {
+        "name": "uk_mesure_seance_temps",
+        "type": "u",
+        "table": "mesure",
+        "validated": true
+      },
+      {
+        "name": "ck_resultat_classe",
+        "type": "c",
+        "table": "resultat_modele",
+        "validated": true
+      },
+      {
+        "name": "ck_resultat_horizon",
+        "type": "c",
+        "table": "resultat_modele",
+        "validated": true
+      },
+      {
+        "name": "ck_resultat_modele",
+        "type": "c",
+        "table": "resultat_modele",
+        "validated": true
+      },
+      {
+        "name": "ck_resultat_sortie",
+        "type": "c",
+        "table": "resultat_modele",
+        "validated": true
+      },
+      {
+        "name": "ck_resultat_statut",
+        "type": "c",
+        "table": "resultat_modele",
+        "validated": true
+      },
+      {
+        "name": "ck_resultat_valeur",
+        "type": "c",
+        "table": "resultat_modele",
+        "validated": true
+      },
+      {
+        "name": "ck_resultat_version",
+        "type": "c",
+        "table": "resultat_modele",
+        "validated": true
+      },
+      {
+        "name": "fk_resultat_execution",
+        "type": "f",
+        "table": "resultat_modele",
+        "validated": true
+      },
+      {
+        "name": "resultat_modele_pkey",
+        "type": "p",
+        "table": "resultat_modele",
+        "validated": true
+      },
+      {
+        "name": "ck_role_code",
+        "type": "c",
+        "table": "role",
+        "validated": true
+      },
+      {
+        "name": "role_pkey",
+        "type": "p",
+        "table": "role",
+        "validated": true
+      },
+      {
+        "name": "uk_role_code",
+        "type": "u",
+        "table": "role",
+        "validated": true
+      },
+      {
+        "name": "ck_seance_import",
+        "type": "c",
+        "table": "seance",
+        "validated": true
+      },
+      {
+        "name": "ck_seance_source",
+        "type": "c",
+        "table": "seance",
+        "validated": true
+      },
+      {
+        "name": "fk_seance_createur",
+        "type": "f",
+        "table": "seance",
+        "validated": true
+      },
+      {
+        "name": "seance_pkey",
+        "type": "p",
+        "table": "seance",
+        "validated": true
+      },
+      {
+        "name": "uk_seance_createur_csv",
+        "type": "u",
+        "table": "seance",
+        "validated": true
+      },
+      {
+        "name": "uk_seance_id_source",
+        "type": "u",
+        "table": "seance",
+        "validated": true
+      },
+      {
+        "name": "uk_utilisateur_login",
+        "type": "u",
+        "table": "utilisateur",
+        "validated": true
+      },
+      {
+        "name": "utilisateur_pkey",
+        "type": "p",
+        "table": "utilisateur",
+        "validated": true
+      },
+      {
+        "name": "fk_utilisateur_role_role",
+        "type": "f",
+        "table": "utilisateur_role",
+        "validated": true
+      },
+      {
+        "name": "fk_utilisateur_role_user",
+        "type": "f",
+        "table": "utilisateur_role",
+        "validated": true
+      },
+      {
+        "name": "utilisateur_role_pkey",
+        "type": "p",
+        "table": "utilisateur_role",
+        "validated": true
+      }
+    ]
+  },
+  "constraintRejections": [
+    {
+      "sqlState": "23505",
+      "constraint": "uk_mesure_seance_index",
+      "result": "REJECTED_AND_ROLLED_BACK",
+      "case": "duplicateIndex"
+    },
+    {
+      "sqlState": "23505",
+      "constraint": "uk_mesure_seance_temps",
+      "result": "REJECTED_AND_ROLLED_BACK",
+      "case": "duplicateTime"
+    },
+    {
+      "sqlState": "23505",
+      "constraint": "uk_seance_createur_csv",
+      "result": "REJECTED_AND_ROLLED_BACK",
+      "case": "duplicateImport"
+    },
+    {
+      "sqlState": "23503",
+      "constraint": "fk_mesure_seance",
+      "result": "REJECTED_AND_ROLLED_BACK",
+      "case": "foreignMeasure"
+    },
+    {
+      "sqlState": "23503",
+      "constraint": "fk_execution_operateur",
+      "result": "REJECTED_AND_ROLLED_BACK",
+      "case": "foreignOperator"
+    },
+    {
+      "sqlState": "23503",
+      "constraint": "fk_execution_seance_mode",
+      "result": "REJECTED_AND_ROLLED_BACK",
+      "case": "mismatchedSource"
+    },
+    {
+      "sqlState": "23505",
+      "constraint": "uk_execution_configuration",
+      "result": "REJECTED_AND_ROLLED_BACK",
+      "case": "sharedConfiguration"
+    },
+    {
+      "sqlState": "23514",
+      "constraint": "ck_execution_configuration",
+      "result": "REJECTED_AND_ROLLED_BACK",
+      "case": "missingConfiguration"
+    },
+    {
+      "sqlState": "23514",
+      "constraint": "ck_execution_etat",
+      "result": "REJECTED_AND_ROLLED_BACK",
+      "case": "invalidState"
+    },
+    {
+      "sqlState": "23514",
+      "constraint": "ck_execution_position",
+      "result": "REJECTED_AND_ROLLED_BACK",
+      "case": "negativePosition"
+    },
+    {
+      "sqlState": "23514",
+      "constraint": "ck_configuration_duree",
+      "result": "REJECTED_AND_ROLLED_BACK",
+      "case": "invalidDuration"
+    },
+    {
+      "sqlState": "23514",
+      "constraint": "ck_execution_dates",
+      "result": "REJECTED_AND_ROLLED_BACK",
+      "case": "reversedDates"
+    },
+    {
+      "sqlState": "23514",
+      "constraint": "ck_seance_import",
+      "result": "REJECTED_AND_ROLLED_BACK",
+      "case": "invalidCounters"
+    },
+    {
+      "sqlState": "23514",
+      "constraint": "ck_seance_import",
+      "result": "REJECTED_AND_ROLLED_BACK",
+      "case": "blockingReport"
+    },
+    {
+      "sqlState": "23514",
+      "constraint": "ck_mesure_bpm",
+      "result": "REJECTED_AND_ROLLED_BACK",
+      "case": "invalidHr"
+    }
+  ],
+  "functionalChecksNotExecuted": [
+    {
+      "check": "REAL_EXECUTION_STOP",
+      "step": "C3-11",
+      "reason": "No stop command or running engine; only supplied STOPPED snapshot persisted"
+    },
+    {
+      "check": "CADENCED_REPLAY",
+      "step": "C3-12",
+      "reason": "Multiple execution records tested, no timed data playback implemented"
+    }
+  ],
+  "protectedDatabases": {
+    "55434": {
+      "port": 55434,
+      "status": "NOT_EXECUTED",
+      "reason": "Stopped tmpfs container; user requested no touch; 495 measurements not reverified"
+    },
+    "55432": {
+      "status": "PASSED",
+      "readOnly": true,
+      "unchanged": true,
+      "sessions": 1,
+      "measurements": 481,
+      "migrations": [
+        "1",
+        "2",
+        "3"
+      ]
+    }
+  },
+  "baseCommit": "d22530a9d0a75c3a800c9cfd412786c3e271ae00",
+  "verificationDate": "2026-12-07",
+  "initialRun": {
+    "tests": 205,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "cause": "New JSON assertion compared LongNode to IntNode; expected JSON normalized; no application change"
+  },
+  "sourceFixture": {
+    "path": "tests/fixtures/csv/c3-06-mixed.csv",
+    "synthetic": true,
+    "usedColumns": [
+      "Time [s]",
+      "HR"
+    ],
+    "pulseNotSubstitutedForHr": true
+  },
+  "applicationCodeChanged": false,
+  "migrationsChanged": false,
+  "frontendChanged": false
+}
