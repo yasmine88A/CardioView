@@ -12,7 +12,7 @@ if (-not $Password) { $Password = Read-Host 'Mot de passe (12 caractères minimu
 Push-Location $projectRoot
 try {
     . (Join-Path $PSScriptRoot 'Use-Java21.ps1')
-    & mvn -B -q -pl backend compile dependency:build-classpath '-Dmdep.outputFile=target/account-classpath.txt'
+    & mvn -B -q -pl backend -am package dependency:build-classpath '-Dmaven.test.skip=true' '-Dmdep.outputFile=target/account-classpath.txt'
     if ($LASTEXITCODE -ne 0) { throw 'La préparation Maven a échoué.' }
     $dependencies = [IO.File]::ReadAllText((Join-Path $projectRoot 'backend/target/account-classpath.txt')).Trim()
     $classPath = (Join-Path $projectRoot 'backend/target/classes') + [IO.Path]::PathSeparator + $dependencies

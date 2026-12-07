@@ -1,6 +1,8 @@
 package ma.emsi.cardioview.iot.simulation;
 
-import ma.emsi.cardioview.iot.simulation.SimulationParameters.Scenario;
+import ma.emsi.cardioview.simulation.SimulatedMeasurement;
+import ma.emsi.cardioview.simulation.SimulationParameters;
+import ma.emsi.cardioview.simulation.SimulationParameters.Scenario;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -18,7 +20,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.stream.Stream;
 
-import static ma.emsi.cardioview.iot.simulation.SimulationParameters.Scenario.STABLE;
+import static ma.emsi.cardioview.simulation.SimulationParameters.Scenario.STABLE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 

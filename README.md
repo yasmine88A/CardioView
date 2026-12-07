@@ -148,7 +148,7 @@ Tests sur un PostgreSQL **éphémère distinct**, port 55433 :
 docker compose --profile test up -d --wait postgres-test
 . .\scripts\Use-Java21.ps1
 $cardioCsvPath = (Resolve-Path 'data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv').Path
-mvn -B -pl backend test '-Dcardioview.integration=true' "-Dcardioview.csv=$cardioCsvPath"
+mvn -B -pl backend -am test '-Dcardioview.integration=true' "-Dcardioview.csv=$cardioCsvPath"
 docker compose --profile test stop postgres-test
 ```
 
@@ -177,7 +177,7 @@ Depuis la racine, dans PowerShell :
 # Tests Java, avec contrôle du fichier réel et du rapport C3-05 validé.
 . .\scripts\Use-Java21.ps1
 $cardioCsvPath = (Resolve-Path 'data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv').Path
-mvn -B -pl backend test "-Dcardioview.csv=$cardioCsvPath"
+mvn -B -pl backend -am test "-Dcardioview.csv=$cardioCsvPath"
 ```
 
 La commande de validation retourne 0 si le fichier est exploitable, 1 s'il est
@@ -384,11 +384,13 @@ Ouvrir quatre terminaux depuis la racine (les commandes suivantes restent au pre
 ```powershell
 # Terminal 1 : backend, PostgreSQL doit être prêt
 . .\scripts\Use-Java21.ps1
-mvn -pl backend spring-boot:run
+mvn -pl backend -am package -DskipTests
+java -jar backend/target/backend-0.1.0-SNAPSHOT.jar
 
 # Terminal 2 : service IoT, aucune génération en section 3.1
 . .\scripts\Use-Java21.ps1
-mvn -pl iot-simulator spring-boot:run
+mvn -pl iot-simulator -am package -DskipTests
+java -jar iot-simulator/target/iot-simulator-0.1.0-SNAPSHOT.jar
 
 # Terminal 3 : service Python, aucun modèle chargé
 analysis-service/.venv/Scripts/python.exe -m uvicorn app.main:app --app-dir analysis-service --host 127.0.0.1 --port 8000

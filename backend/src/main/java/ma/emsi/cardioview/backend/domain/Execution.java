@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-/** État persistant d'un lancement ; les commandes de pilotage seront traitées ultérieurement. */
+/** État persistant d'un lancement de simulation ou de relecture. */
 @Entity
 @Table(name = "execution", schema = "cardioview")
 public class Execution {

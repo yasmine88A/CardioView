@@ -15,7 +15,7 @@ try {
     & docker compose --env-file .env -f tests/c3-18/docker-compose.yml up -d --wait
     if ($LASTEXITCODE -ne 0) { throw 'PostgreSQL C3-18 indisponible.' }
     # Les anciennes suites destructives restent desactivees : pas de cardioview.integration=true.
-    $mavenArguments = @('-pl', 'backend', 'test', '-Dcardioview.c318.integration=true', '-Dcardioview.integration=false')
+    $mavenArguments = @('-pl', 'backend', '-am', 'test', '-Dcardioview.c318.integration=true', '-Dcardioview.integration=false')
     $sample = Join-Path $repo 'data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv'
     if (Test-Path -LiteralPath $sample) { $mavenArguments += "-Dcardioview.csv=$sample" }
     & mvn @mavenArguments
