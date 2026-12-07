@@ -30,6 +30,7 @@ class BootstrapTest {
     @MockitoBean private SeanceRepository sessions;
     @MockitoBean private RoleRepository roles;
     @MockitoBean private ExecutionRepository executions;
+    @MockitoBean private MesureRepository measures;
     @MockitoBean private ConfigurationSimulationRepository configurations;
     @Autowired
     private MockMvc mvc;

@@ -6,23 +6,24 @@ import ma.emsi.cardioview.backend.persistence.ExecutionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Écritures internes venant d'une simulation déjà autorisée et démarrée. */
+/** Écritures internes venant d'une exécution déjà autorisée et démarrée. */
 @Service
-class SimulationProgress {
+class ExecutionProgress {
     private final ExecutionRepository executions;
 
-    SimulationProgress(ExecutionRepository executions) {
+    ExecutionProgress(ExecutionRepository executions) {
         this.executions = executions;
     }
 
     @Transactional
-    public boolean replace(long executionId, long operatorId, ExecutionSnapshot expected, ExecutionSnapshot next) {
+    public boolean replace(long executionId, long operatorId, SourceType mode, ExecutionSnapshot expected,
+                           ExecutionSnapshot next) {
         var locked = executions.lockOwned(executionId, operatorId);
         if (locked.isEmpty()) {
             return false;
         }
         var execution = locked.get();
-        if (execution.getMode() != SourceType.SIMULATED || !execution.snapshot().equals(expected)) {
+        if (execution.getMode() != mode || !execution.snapshot().equals(expected)) {
             return false;
         }
         execution.conserverEtat(next);

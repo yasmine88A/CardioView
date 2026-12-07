@@ -1,5 +1,7 @@
 # C3-11 — Pilotage des exécutions
 
+> Ce compte rendu décrit C3-11. Les commandes des séances importées et leur reprise sont décrites dans [la vérification C3-12](verification-C3-12.md).
+
 ## Contrat REST
 
 L’opérateur authentifié peut piloter les exécutions simulées dont il est propriétaire. Les POST utilisent la session et le jeton CSRF existants. Chaque succès renvoie `200` et la vue `ExecutionView` déjà utilisée pour la préparation, avec `Cache-Control: no-store`.

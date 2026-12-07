@@ -29,6 +29,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.UUID;
@@ -65,7 +66,7 @@ class ExecutionPilotageApiIntegrationTest {
     @Autowired ObjectMapper json;
     @Autowired JdbcTemplate jdbc;
     @Autowired AccountProvisioner accounts;
-    @MockitoBean SimulationScheduler scheduler;
+    @MockitoBean ExecutionScheduler scheduler;
 
     private ManualTime time;
 
@@ -211,19 +212,215 @@ class ExecutionPilotageApiIntegrationTest {
     }
 
     @Test
-    void importedExecutionKeepsItsStateAndMeasurements() throws Exception {
+    void replaysOriginalTimesValuesAndIndexesWithRejectedCsvRows() throws Exception {
         Client owner = client(OPERATEUR_SUIVI);
-        var csv = new MockMultipartFile("file", "c311.csv", "text/csv",
-                "Time [s],HR\n0,72\n1,73\n".getBytes(StandardCharsets.UTF_8));
-        long session = body(send(multipart("/seances/import").file(csv), owner.token())
-                .andExpect(status().isCreated())).path("seanceId").asLong();
-        long id = body(send(post("/seances/{id}/executions", session), owner.token())
-                .andExpect(status().isCreated())).path("id").asLong();
+        var imported = prepareReplay(owner, """
+                Time [s],HR
+                0.250,70.125
+                0.400,invalid
+                1.375,73
+                3.125,76
+                """);
+        var original = originalRows(imported.session());
+        assertThat(original).hasSize(3);
+        long id = imported.id();
+
+        command(owner, id, "demarrer").andExpect(status().isOk());
+        time.advanceTo(Duration.ofMillis(249));
+        assertState(owner, id, "RUNNING", 0, UTC_START, null);
+        readExecution(owner, id).andExpect(jsonPath("$.derniereMesureRelue").doesNotExist());
+
+        time.advanceTo(Duration.ofMillis(250));
+        assertState(owner, id, "RUNNING", 1, UTC_START, null);
+        readExecution(owner, id)
+                .andExpect(jsonPath("$.source").value("IMPORTED"))
+                .andExpect(jsonPath("$.derniereMesureRelue.id").value(original.getFirst().get("id")))
+                .andExpect(jsonPath("$.derniereMesureRelue.indexMesure").value(0))
+                .andExpect(jsonPath("$.derniereMesureRelue.elapsedSeconds").value(0.25))
+                .andExpect(jsonPath("$.derniereMesureRelue.bpm").value(70.125))
+                .andExpect(jsonPath("$.derniereMesureRelue.csvLineNumber").value(2))
+                .andExpect(jsonPath("$.derniereMesureRelue.qualite").value("VALIDATED"));
+
+        time.advanceTo(Duration.ofMillis(1374));
+        assertState(owner, id, "RUNNING", 1, UTC_START, null);
+        time.advanceTo(Duration.ofMillis(1375));
+        assertState(owner, id, "RUNNING", 2, UTC_START, null);
+        readExecution(owner, id)
+                .andExpect(jsonPath("$.derniereMesureRelue.indexMesure").value(2))
+                .andExpect(jsonPath("$.derniereMesureRelue.csvLineNumber").value(4));
+
+        time.advanceTo(Duration.ofMillis(3125));
+        assertState(owner, id, "FINISHED", 3, UTC_START, UTC_START.plusNanos(3_125_000_000L));
+        readExecution(owner, id).andExpect(jsonPath("$.derniereMesureRelue.elapsedSeconds").value(3.125));
+        assertTransitionRejected(owner, id, "demarrer");
+        assertTransitionRejected(owner, id, "arreter");
+        assertThat(originalRows(imported.session())).isEqualTo(original);
+    }
+
+    @Test
+    void replayAtTimeZeroIncludesTheOnlyPointAndFinishesInTheSameTick() throws Exception {
+        Client owner = client(OPERATEUR_SUIVI);
+        long id = prepareReplay(owner, "Time [s],HR\n0,74\n").id();
+        command(owner, id, "demarrer").andExpect(status().isOk());
+        assertState(owner, id, "RUNNING", 0, UTC_START, null);
+
+        time.advanceTo(Duration.ZERO);
+
+        assertState(owner, id, "FINISHED", 1, UTC_START, UTC_START);
+        readExecution(owner, id).andExpect(jsonPath("$.derniereMesureRelue.bpm").value(74));
+        assertThat(time.liveTasks()).isZero();
+    }
+
+    @Test
+    void replayPauseKeepsRemainingDelayAndStopFencesOutStaleCallbacks() throws Exception {
+        Client owner = client(OPERATEUR_SUIVI);
+        long id = prepareReplay(owner, "Time [s],HR\n1,72\n2.5,73\n4.25,74\n").id();
+        assertTransitionRejected(owner, id, "reprendre");
+        command(owner, id, "demarrer").andExpect(status().isOk());
+        time.advanceTo(Duration.ofMillis(1500));
+        Runnable oldTick = time.nextTask();
+
+        command(owner, id, "pause").andExpect(status().isOk());
+        assertTransitionRejected(owner, id, "pause");
+        time.advanceTo(Duration.ofMillis(4500));
+        oldTick.run();
+        assertState(owner, id, "PAUSED", 1, UTC_START, null);
+
+        command(owner, id, "reprendre").andExpect(status().isOk());
+        time.advanceTo(Duration.ofMillis(5499));
+        assertState(owner, id, "RUNNING", 1, UTC_START, null);
+        time.advanceTo(Duration.ofMillis(5500));
+        assertState(owner, id, "RUNNING", 2, UTC_START, null);
+        Runnable stoppedTick = time.nextTask();
+        command(owner, id, "arreter").andExpect(status().isOk());
+        stoppedTick.run();
+        time.advanceTo(Duration.ofSeconds(10));
+
+        assertState(owner, id, "STOPPED", 2, UTC_START, UTC_START.plusNanos(5_500_000_000L));
+        readExecution(owner, id).andExpect(jsonPath("$.derniereMesureRelue.bpm").value(73));
+        assertTransitionRejected(owner, id, "reprendre");
+    }
+
+    @Test
+    void twoReplaysOfOneSessionHaveIndependentCursorsAndRejectConcurrentDuplicateCommands() throws Exception {
+        Client owner = client(OPERATEUR_SUIVI);
+        var imported = prepareReplay(owner, "Time [s],HR\n1,71\n2,72\n");
+        long first = imported.id();
+        long second = prepareReplayExecution(owner, imported.session());
+        assertThat(simultaneous(owner, first, "demarrer")).containsExactlyInAnyOrder(200, 409);
+        time.advanceTo(Duration.ofSeconds(1));
+        command(owner, second, "demarrer").andExpect(status().isOk());
+
+        assertState(owner, first, "RUNNING", 1, UTC_START, null);
+        assertState(owner, second, "RUNNING", 0, UTC_START.plusSeconds(1), null);
+        assertThat(simultaneous(owner, first, "arreter")).containsExactlyInAnyOrder(200, 409);
+        time.advanceTo(Duration.ofSeconds(3));
+
+        assertState(owner, first, "STOPPED", 1, UTC_START, UTC_START.plusSeconds(1));
+        assertState(owner, second, "FINISHED", 2, UTC_START.plusSeconds(1), UTC_START.plusSeconds(3));
+        assertThat(originalRows(imported.session())).hasSize(2);
+    }
+
+    @Test
+    void recoversInterruptedReplayFromTheLastCommittedPointWithoutDuplicatingIt() throws Exception {
+        Client owner = client(OPERATEUR_SUIVI);
+        long id = prepareReplay(owner, "Time [s],HR\n0.250,72\n1.375,73\n3.125,74\n").id();
+        var startedBeforeProcessRestart = UTC_START.minusSeconds(20);
+        jdbc.update("""
+                UPDATE cardioview.execution SET etat = 'RUNNING', position_courante = 1, date_debut = ?
+                WHERE id = ?
+                """, startedBeforeProcessRestart, id);
+        assertTransitionRejected(owner, id, "reprendre");
+        command(owner, id, "pause").andExpect(status().isOk());
+        assertState(owner, id, "PAUSED", 1, startedBeforeProcessRestart, null);
+        readExecution(owner, id).andExpect(jsonPath("$.derniereMesureRelue.bpm").value(72));
+
+        command(owner, id, "reprendre").andExpect(status().isOk());
+        time.advanceTo(Duration.ofMillis(1124));
+        assertState(owner, id, "RUNNING", 1, startedBeforeProcessRestart, null);
+        time.advanceTo(Duration.ofMillis(1125));
+        assertState(owner, id, "RUNNING", 2, startedBeforeProcessRestart, null);
+        readExecution(owner, id).andExpect(jsonPath("$.derniereMesureRelue.bpm").value(73));
+        time.advanceTo(Duration.ofMillis(2875));
+        assertState(owner, id, "FINISHED", 3, startedBeforeProcessRestart, UTC_START.plusNanos(2_875_000_000L));
+    }
+
+    @Test
+    void emptyImportedSessionCannotStartAndDoesNotAcquireAStartDate() throws Exception {
+        Client owner = client(OPERATEUR_SUIVI);
+        var empty = prepareReplay(owner, "Time [s],HR\n0,72\n");
+        jdbc.update("DELETE FROM cardioview.mesure WHERE seance_id = ?", empty.session());
+
+        command(owner, empty.id(), "demarrer").andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("REPLAY_NO_MEASUREMENTS"));
+        assertState(owner, empty.id(), "PREPARED", 0, null, null);
+        assertThat(time.liveTasks()).isZero();
+    }
+
+    @Test
+    void unrepresentableDeadlineIsRefusedBeforeSavingTheStart() throws Exception {
+        Client owner = client(OPERATEUR_SUIVI);
+        long id = prepareReplay(owner, "Time [s],HR\n0,72\n9223372036.854775808,73\n").id();
+
         command(owner, id, "demarrer").andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("INCOMPATIBLE_EXECUTION_SOURCE"));
+                .andExpect(jsonPath("$.code").value("REPLAY_TIMELINE_UNSUPPORTED"));
         assertState(owner, id, "PREPARED", 0, null, null);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM cardioview.mesure WHERE seance_id = ?", Long.class, session))
-                .isEqualTo(2);
+    }
+
+    @Test
+    void refusesReplayAndLastPointAccessForTheWrongRoleOwnerOrCsrfToken() throws Exception {
+        Client owner = client(OPERATEUR_SUIVI);
+        Client other = client(OPERATEUR_SUIVI);
+        Client manager = client(RESPONSABLE_DONNEES);
+        long id = prepareReplay(owner, "Time [s],HR\n0,72\n1,73\n").id();
+
+        command(other, id, "demarrer").andExpect(status().isForbidden());
+        command(manager, id, "demarrer").andExpect(status().isForbidden());
+        mvc.perform(post("/executions/{id}/demarrer", id).session(owner.token().session()))
+                .andExpect(status().isForbidden());
+        assertState(owner, id, "PREPARED", 0, null, null);
+
+        command(owner, id, "demarrer").andExpect(status().isOk());
+        time.advanceTo(Duration.ZERO);
+        readExecution(other, id).andExpect(status().isForbidden());
+        readExecution(manager, id).andExpect(status().isForbidden());
+        command(other, id, "pause").andExpect(status().isForbidden());
+        assertState(owner, id, "RUNNING", 1, UTC_START, null);
+        command(owner, id, "arreter").andExpect(status().isOk());
+    }
+
+    @Test
+    void isolatedSchedulerFailureStopsReplayWithoutModifyingItsSource() throws Exception {
+        Client owner = client(OPERATEUR_SUIVI);
+        var imported = prepareReplay(owner, "Time [s],HR\n0,72\n1,73\n");
+        var original = originalRows(imported.session());
+        when(scheduler.schedule(any(Runnable.class), anyLong()))
+                .thenThrow(new RejectedExecutionException("Fixture C3-12"));
+        command(owner, imported.id(), "demarrer").andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("REPLAY_UNAVAILABLE"));
+        assertState(owner, imported.id(), "STOPPED", 0, UTC_START, UTC_START);
+        assertThat(originalRows(imported.session())).isEqualTo(original);
+    }
+
+    private record ImportedPlayback(long session, long id) { }
+
+    private ImportedPlayback prepareReplay(Client owner, String csvText) throws Exception {
+        var file = new MockMultipartFile("file", "c312.csv", "text/csv", csvText.getBytes(StandardCharsets.UTF_8));
+        long session = body(send(multipart("/seances/import").file(file), owner.token())
+                .andExpect(status().isCreated())).path("seanceId").asLong();
+        return new ImportedPlayback(session, prepareReplayExecution(owner, session));
+    }
+
+    private long prepareReplayExecution(Client owner, long session) throws Exception {
+        return body(send(post("/seances/{id}/executions", session), owner.token())
+                .andExpect(status().isCreated())).path("id").asLong();
+    }
+
+    private List<Map<String, Object>> originalRows(long session) {
+        return jdbc.queryForList("""
+                SELECT id, index_mesure, elapsed_seconds, bpm, qualite, csv_line_number
+                FROM cardioview.mesure WHERE seance_id = ? ORDER BY elapsed_seconds
+                """, session);
     }
 
     @Test
