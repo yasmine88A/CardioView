@@ -1,0 +1,26 @@
+.execution-workspace { max-width: 1120px; }
+.execution-identifiers { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0; }
+.execution-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 14px; margin: 0; }
+.execution-metrics > div { padding: 18px 22px; background: linear-gradient(135deg, #fff, #fcf4f7); border: 1px solid #eadde4; border-radius: 8px; }
+.execution-metrics dt { color: var(--muted); font-size: .85rem; font-weight: 600; }
+.execution-metrics dd { color: var(--bordeaux-dark); font-size: clamp(1.35rem, 3vw, 2rem); font-weight: 720; margin: 6px 0; overflow-wrap: anywhere; }
+.execution-point { margin-top: -12px; }
+.execution-controls-head, .execution-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.execution-controls-head { justify-content: space-between; gap: 16px; }
+.execution-actions { margin-top: 20px; }
+.execution-actions button { min-width: 96px; }
+.execution-actions button:disabled { cursor: default; border-color: var(--border); background: #f2f1f4; color: var(--muted); }
+.execution-state { display: flex; gap: 9px; align-items: center; font-size: .9rem; margin: 0; }
+.execution-feedback { margin: 14px 0 0; }
+.execution-error .auth-message { margin-bottom: 10px; }
+.execution-lookup { max-width: 570px; }
+.execution-lookup-fields { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; margin: 18px 0 0; }
+.execution-lookup-fields label { display: grid; gap: 6px; font-size: .9rem; font-weight: 600; }
+.execution-lookup-fields button { min-height: 42px; }
+.execution-lookup .auth-message { margin: 14px 0 0; }
+.preparation-result > .preparation-primary { margin-top: 16px; }
+@media (max-width: 620px) {
+  .execution-metrics > div { padding: 14px 16px; }
+  .execution-actions button { flex: 1 1 calc(50% - 10px); }
+  .execution-lookup-fields { grid-template-columns: 1fr; }
+}

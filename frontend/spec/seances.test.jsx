@@ -116,6 +116,7 @@ test('la préparation importée exige une sélection, bloque les doubles clics e
   await act(async () => pending.resolve(receipt('IMPORTED')))
   expect(await screen.findByText('PREPARED')).toBeTruthy()
   expect(screen.getByText(/n’a pas démarré/)).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Ouvrir le pilotage' }).getAttribute('href')).toBe('/suivi/9')
 })
 
 test('le formulaire transmet les décimales et une graine 64 bits sans arrondi', async () => {
@@ -131,6 +132,7 @@ test('le formulaire transmet les décimales et une graine 64 bits sans arrondi',
   expect(writes.mock.calls[0][1].headers).toEqual({ 'Content-Type': 'application/json' })
   expect(writes.mock.calls[0][1].body).toBe('{"dureeSecondes":120,"intervalleSecondes":2,"scenario":"BAISSE","bpmInitial":75.125,"graine":9223372036854775807}')
   expect(screen.getByRole('button', { name: 'Préparer la simulation' }).disabled).toBe(true)
+  expect(screen.getByRole('link', { name: 'Ouvrir le pilotage' }).getAttribute('href')).toBe('/suivi/9')
 })
 
 test.each([{ duration: '0' }, { cadence: '1.5' }, { bpm: '0' }, { seed: '9223372036854775808' }])(
