@@ -31,7 +31,7 @@ Les autres tests ne requièrent ni réseau ni PostgreSQL une fois les dépendanc
 ```powershell
 . .\scripts\Use-Java21.ps1
 $cardioCsvPath = (Resolve-Path 'data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv').Path
-mvn -B -pl backend test "-Dcardioview.csv=$cardioCsvPath"
+mvn -B -pl backend -am test "-Dcardioview.csv=$cardioCsvPath"
 ```
 
 `tests/fixtures/csv/` fournit les exemples construits utilisés pour produire les
@@ -51,7 +51,7 @@ l'annulation de toute la transaction.
 docker compose --profile test up -d --wait postgres-test
 . .\scripts\Use-Java21.ps1
 $cardioCsvPath = (Resolve-Path 'data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv').Path
-mvn -B -pl backend test '-Dcardioview.integration=true' "-Dcardioview.csv=$cardioCsvPath"
+mvn -B -pl backend -am test '-Dcardioview.integration=true' "-Dcardioview.csv=$cardioCsvPath"
 docker compose --profile test stop postgres-test
 ```
 
@@ -90,7 +90,7 @@ les anciens hashes, la limite UTF-8 de 72 octets et la sérialisation sans hash.
 docker compose --profile test up -d --wait postgres-test
 . .\scripts\Use-Java21.ps1
 $cardioCsvPath = (Resolve-Path 'data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv').Path
-mvn -B -pl backend verify '-Dcardioview.integration=true' "-Dcardioview.csv=$cardioCsvPath"
+mvn -B -pl backend -am verify '-Dcardioview.integration=true' "-Dcardioview.csv=$cardioCsvPath"
 docker compose --profile test stop postgres-test
 ```
 
@@ -132,7 +132,7 @@ docker compose --profile test up -d --wait postgres-test
 . .\scripts\Use-Java21.ps1
 $cardioCsvPath = (Resolve-Path 'data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv').Path
 $cardioEvidence = Join-Path (Get-Location) 'docs/security/c3-17-http-e2e.json'
-mvn -B -o -pl backend verify '-Dcardioview.integration=true' "-Dcardioview.csv=$cardioCsvPath" "-Dcardioview.securityEvidence=$cardioEvidence"
+mvn -B -o -pl backend -am verify '-Dcardioview.integration=true' "-Dcardioview.csv=$cardioCsvPath" "-Dcardioview.securityEvidence=$cardioEvidence"
 docker compose --profile test stop postgres-test
 npm --prefix frontend test
 ```

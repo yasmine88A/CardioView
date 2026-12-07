@@ -30,7 +30,7 @@ try {
     & docker compose --env-file .env -p $legacyProject -f tests/c3-19/docker-compose.yml --profile legacy up -d --wait postgres-legacy
     if ($LASTEXITCODE -ne 0) { throw 'PostgreSQL de regression jetable indisponible sur 55436.' }
     $legacyUrl = 'jdbc:postgresql://127.0.0.1:55436/cardioview_test_c3_07'
-    $mavenArguments = @('-B','-o','-pl','backend','test',
+    $mavenArguments = @('-B','-o','-pl','backend','-am','test',
         '-Dcardioview.integration=true','-Dcardioview.c318.integration=true','-Dcardioview.c319.integration=true',
         "-Dspring.datasource.url=$legacyUrl",'-Dspring.datasource.username=cardioview',
         "-Dspring.flyway.url=$legacyUrl",'-Dspring.flyway.user=cardioview')

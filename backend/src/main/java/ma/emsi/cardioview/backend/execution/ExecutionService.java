@@ -11,7 +11,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** C3-19 : transactions de persistance ; aucune route, cadence ou commande de pilotage. */
+import java.time.LocalDateTime;
+
+/** Préparation et transitions transactionnelles des exécutions appartenant à l'opérateur. */
 @Service
 @Transactional
 @PreAuthorize("hasRole('OPERATEUR_SUIVI')")
@@ -61,7 +63,23 @@ public class ExecutionService {
         return view(ownedExecution(executionId, operator, false));
     }
 
-    /** Sauvegarde d'un instantané interne ; le moteur de pilotage n'est pas implémenté. */
+    public ExecutionView command(Long executionId, ExecutionCommand command, boolean runtimeAvailable, LocalDateTime now) {
+        Utilisateur operator = currentOperator(true);
+        Execution execution = ownedExecution(executionId, operator, true);
+        if (execution.getMode() != SourceType.SIMULATED) {
+            throw new ExecutionConflict("INCOMPATIBLE_EXECUTION_SOURCE",
+                    "Cette commande requiert une exécution de simulation.");
+        }
+        var next = command.apply(execution.snapshot(), now);
+        if ((command == ExecutionCommand.PAUSE || command == ExecutionCommand.REPRENDRE) && !runtimeAvailable) {
+            throw new ExecutionConflict("EXECUTION_INTERRUPTED",
+                    "Le moteur de cette exécution est indisponible. Arrêtez-la pour la terminer.");
+        }
+        execution.conserverEtat(next);
+        return view(execution);
+    }
+
+    /** Sauvegarde d'un instantané interne avec contrôle de l'état attendu. */
     public ExecutionView saveState(Long executionId, ExecutionSnapshot expected, ExecutionSnapshot next) {
         Utilisateur operator = currentOperator(true);
         Execution execution = ownedExecution(executionId, operator, true);

@@ -3,7 +3,7 @@ package ma.emsi.cardioview.backend.domain;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 
-/** Instantané fourni par le futur moteur, dates UTC à la précision PostgreSQL. */
+/** Instantané d'une exécution, dates UTC à la précision PostgreSQL. */
 public record ExecutionSnapshot(EtatExecution etat, int positionCourante,
                                 LocalDateTime dateDebut, LocalDateTime dateFin) {
     public ExecutionSnapshot {

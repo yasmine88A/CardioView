@@ -13,7 +13,7 @@ class IsolatedPostgresTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"55432", "55434", "55433", "5432", "0", "65536", "invalid"})
+    @ValueSource(strings = {"55432", "55434", "55433", "55439", "55441", "5432", "0", "65536", "invalid"})
     void rejectsUnsafeTargetBeforeAnyConnection(String port) {
         System.setProperty("cardioview.test.port", port);
         assertThatThrownBy(() -> IsolatedPostgres.jdbcUrl("cardioview_test_c3_20", 55438))

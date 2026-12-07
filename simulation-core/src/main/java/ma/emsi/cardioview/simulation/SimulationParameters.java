@@ -1,4 +1,4 @@
-package ma.emsi.cardioview.iot.simulation;
+package ma.emsi.cardioview.simulation;
 
 import java.math.BigDecimal;
 
