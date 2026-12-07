@@ -86,7 +86,7 @@ test('session invalidée retire immédiatement la page privée et explique le re
   expect(screen.getByRole('alert').textContent).toMatch(/session a expiré ou a été fermée/)
   expect(screen.queryByRole('heading', { name: 'Importer des mesures' })).toBeNull()
 })
-test('un responsable est refusé sur l’URL de suivi sans développer cette fonction', async () => {
+test('un responsable est refusé sur l’URL de suivi', async () => {
   show(server({ user: responsible }), '/suivi')
   expect(await screen.findByRole('heading', { name: 'Accès refusé' })).toBeTruthy()
   expect(screen.getByRole('alert').textContent).toMatch(/Votre rôle/)

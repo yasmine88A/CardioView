@@ -69,7 +69,9 @@ test('les deux rôles accèdent à l’import, le responsable ne peut pas ouvrir
 })
 test('retour après connexion limité aux pages locales réalisées', () => {
   assert.equal(safeReturnTo('/preparation'), '/preparation')
-  for (const path of ['https://example.com', '//example.com', '/\\example.com', '/connexion', '/suivi', null, {}]) assert.equal(safeReturnTo(path), '/importation')
+  assert.equal(safeReturnTo('/suivi'), '/suivi')
+  assert.equal(safeReturnTo('/suivi/12'), '/suivi/12')
+  for (const path of ['https://example.com', '//example.com', '/\\example.com', '/connexion', '/suivi/../seances', '/suivi/12?autre=1', '/suivi/0', null, {}]) assert.equal(safeReturnTo(path), '/importation')
 })
 test('restauration de session et absence de mot de passe dans l’état', async () => {
   const auth = createSessionController({ request: async () => profile })

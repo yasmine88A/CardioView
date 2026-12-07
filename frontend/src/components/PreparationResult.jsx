@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { SOURCE_LABELS } from '../lib/seanceApi.js'
 
 export default function PreparationResult({ result }) {
@@ -14,5 +15,6 @@ export default function PreparationResult({ result }) {
       <div><dt>Source</dt><dd>{SOURCE_LABELS[result.source]}</dd></div>
       <div><dt>Position</dt><dd>{result.etat.positionCourante}</dd></div>
     </dl>
+    <Link className="preparation-primary" to={'/suivi/' + result.id}>Ouvrir le pilotage</Link>
   </section>
 }
