@@ -7,15 +7,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Locale;
-import java.util.concurrent.RejectedExecutionException;
 
 @RestController
 @RequestMapping("/executions/{id}")
 public class ExecutionController {
     private final ExecutionService executions;
-    private final SimulationPilotage pilotage;
+    private final ExecutionPilotage pilotage;
 
-    public ExecutionController(ExecutionService executions, SimulationPilotage pilotage) {
+    public ExecutionController(ExecutionService executions, ExecutionPilotage pilotage) {
         this.executions = executions;
         this.pilotage = pilotage;
     }
@@ -39,11 +38,10 @@ public class ExecutionController {
                 .body(new SecurityResponses.Error(error.code(), error.getMessage()));
     }
 
-    @ExceptionHandler(RejectedExecutionException.class)
-    ResponseEntity<SecurityResponses.Error> unavailable() {
+    @ExceptionHandler(ExecutionPilotage.SchedulingUnavailable.class)
+    ResponseEntity<SecurityResponses.Error> unavailable(ExecutionPilotage.SchedulingUnavailable error) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).cacheControl(CacheControl.noStore())
-                .body(new SecurityResponses.Error("SIMULATION_UNAVAILABLE",
-                        "La planification de cette simulation est indisponible."));
+                .body(new SecurityResponses.Error(error.code(), "La planification de cette exécution est indisponible."));
     }
 
     private static void requirePositiveId(long id) {

@@ -10,10 +10,10 @@ import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 @Component
-class SimulationScheduler {
+class ExecutionScheduler {
     private final ScheduledThreadPoolExecutor executor = new ScheduledThreadPoolExecutor(2);
 
-    SimulationScheduler() {
+    ExecutionScheduler() {
         executor.setRemoveOnCancelPolicy(true);
     }
 

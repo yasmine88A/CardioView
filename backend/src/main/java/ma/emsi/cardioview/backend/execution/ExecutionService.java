@@ -23,15 +23,17 @@ public class ExecutionService {
     private final ConfigurationSimulationRepository configurations;
     private final ExecutionRepository executions;
     private final SeanceAccess access;
+    private final ImportedReplay replays;
 
     public ExecutionService(UtilisateurRepository users, SeanceRepository sessions,
                             ConfigurationSimulationRepository configurations,
-                            ExecutionRepository executions, SeanceAccess access) {
+                            ExecutionRepository executions, SeanceAccess access, ImportedReplay replays) {
         this.users = users;
         this.sessions = sessions;
         this.configurations = configurations;
         this.executions = executions;
         this.access = access;
+        this.replays = replays;
     }
 
     public ExecutionView prepareSimulation(SimulationParameters parameters) {
@@ -60,23 +62,34 @@ public class ExecutionService {
     @Transactional(readOnly = true)
     public ExecutionView read(Long executionId) {
         Utilisateur operator = currentOperator(false);
-        return view(ownedExecution(executionId, operator, false));
+        Execution execution = ownedExecution(executionId, operator, false);
+        var latest = execution.getMode() == SourceType.IMPORTED
+                ? replays.latest(execution.getSeance().getId(), execution.getPositionCourante()).orElse(null)
+                : null;
+        return view(execution, latest);
     }
 
-    public ExecutionView command(Long executionId, ExecutionCommand command, boolean runtimeAvailable, LocalDateTime now) {
+    record CommandResult(ExecutionView view, ExecutionTimeline timeline) { }
+
+    public CommandResult command(Long executionId, ExecutionCommand command, boolean runtimeAvailable, LocalDateTime now) {
         Utilisateur operator = currentOperator(true);
         Execution execution = ownedExecution(executionId, operator, true);
-        if (execution.getMode() != SourceType.SIMULATED) {
-            throw new ExecutionConflict("INCOMPATIBLE_EXECUTION_SOURCE",
-                    "Cette commande requiert une exécution de simulation.");
-        }
-        var next = command.apply(execution.snapshot(), now);
-        if ((command == ExecutionCommand.PAUSE || command == ExecutionCommand.REPRENDRE) && !runtimeAvailable) {
+        var current = execution.snapshot();
+        var next = command.apply(current, now);
+        boolean imported = execution.getMode() == SourceType.IMPORTED;
+        if (!imported && !runtimeAvailable && (command == ExecutionCommand.PAUSE || command == ExecutionCommand.REPRENDRE)) {
             throw new ExecutionConflict("EXECUTION_INTERRUPTED",
                     "Le moteur de cette exécution est indisponible. Arrêtez-la pour la terminer.");
         }
+
+        ExecutionTimeline timeline = null;
+        if (command == ExecutionCommand.DEMARRER || (command == ExecutionCommand.REPRENDRE && !runtimeAvailable)) {
+            long sessionId = execution.getSeance().getId();
+            timeline = imported ? replays.open(sessionId, current.positionCourante())
+                    : new SimulationTimeline(sessionId, executionId, execution.getConfigurationSimulation());
+        }
         execution.conserverEtat(next);
-        return view(execution);
+        return new CommandResult(view(execution), timeline);
     }
 
     /** Sauvegarde d'un instantané interne avec contrôle de l'état attendu. */
@@ -124,10 +137,14 @@ public class ExecutionService {
     }
 
     private ExecutionView view(Execution execution) {
+        return view(execution, null);
+    }
+
+    private ExecutionView view(Execution execution, ReplayMeasurement latest) {
         var config = execution.getConfigurationSimulation();
         var parameters = config == null ? null : new SimulationParameters(config.getDureeSecondes(),
                 config.getIntervalleSecondes(), config.getScenario(), config.getBpmInitial(), config.getGraine());
         return new ExecutionView(execution.getId(), execution.getSeance().getId(), execution.getOperateur().getId(),
-                execution.getMode(), execution.snapshot(), parameters, execution.getSeance().getBilanImport());
+                execution.getMode(), execution.snapshot(), parameters, execution.getSeance().getBilanImport(), latest);
     }
 }

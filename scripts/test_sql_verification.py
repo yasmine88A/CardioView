@@ -56,7 +56,7 @@ def protected_snapshot():
 
 def run(include_rest, include_pilotage):
     include_rest = include_rest or include_pilotage
-    task = "C3-11" if include_pilotage else ("C3-21" if include_rest else "C3-20")
+    task = "C3-12" if include_pilotage else ("C3-21" if include_rest else "C3-20")
     print(task + " evidence: " + str(OUTPUT), flush=True)
     before = None
     if not include_pilotage:
@@ -188,7 +188,9 @@ def run(include_rest, include_pilotage):
                    "protectedDatabases": {"55434": demo}}
         if include_pilotage:
             summary["iot"] = iot_totals
-            summary["functionalChecksNotExecuted"].pop(0)
+            summary["functionalChecksNotExecuted"] = [
+                {"check": "WEBSOCKET_STREAMING", "step": "C3-22",
+                 "reason": "Cadenced replay persists its cursor and exposes the latest committed point over REST"}]
             summary["protectedDatabases"] = {str(port): {"contacted": False} for port in (55432, 55434, 55439, 55441)}
     finally:
         if created:
@@ -223,7 +225,7 @@ if __name__ == "__main__":
         parser = argparse.ArgumentParser()
         parser.add_argument("--rest", action="store_true", help="Include the C3-21 REST integration suite")
         parser.add_argument("--pilotage", action="store_true",
-                            help="Run C3-11 and regressions without contacting any protected database")
+                            help="Run C3-11, C3-12 and regressions without contacting any protected database")
         arguments = parser.parse_args()
         run(arguments.rest, arguments.pilotage)
     except Exception as error:
