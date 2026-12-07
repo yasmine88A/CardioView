@@ -1,0 +1,37 @@
+.seance-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; min-width: 0; }
+.app-shell { grid-template-columns: 232px minmax(0, 1fr); }
+@media (max-width: 900px) { .app-shell { grid-template-columns: 180px minmax(0, 1fr); } }
+.seance-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.preparation-primary { display: inline-block; padding: 10px 16px; border: 1px solid var(--bordeaux); border-radius: 6px; background: var(--bordeaux); color: white; font-size: .9rem; font-weight: 600; text-decoration: none; }
+.preparation-primary:not(:disabled):hover { background: var(--bordeaux-dark); }
+.preparation-primary:disabled { cursor: default; background: var(--bordeaux); }
+.seance-filters, .simulation-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.seance-filters { max-width: 500px; margin-bottom: 20px; }
+.seance-filters label, .simulation-fields label { display: grid; gap: 7px; font-size: .9rem; font-weight: 600; }
+.seance-workspace input, .seance-workspace select { width: 100%; min-width: 0; min-height: 42px; padding: 8px 12px; border: 1px solid #ccc6d0; border-radius: 5px; background: white; color: inherit; font: inherit; font-weight: 400; }
+.seance-workspace input:focus-visible, .seance-workspace select:focus-visible { outline: 2px solid var(--bordeaux); outline-offset: 2px; }
+.seance-table-scroll { overflow-x: auto; }
+.seance-table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: .9rem; }
+.seance-table th, .seance-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+.seance-table thead { background: #f8f5f7; color: var(--bordeaux-dark); }
+.seance-table th[scope="row"] { max-width: 250px; overflow-wrap: anywhere; }
+.seance-table small { display: block; margin-top: 4px; color: var(--muted); font-weight: 400; }
+.preparation-chip { display: inline-block; border-radius: 4px; padding: 4px 8px; color: var(--bordeaux-dark); background: var(--rose); font-size: .8rem; font-weight: 650; }
+.seance-pagination, .preparation-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+.seance-pagination { justify-content: flex-end; }
+.seance-empty { color: var(--muted); }
+.seance-selection .error { margin-top: 14px; }
+.simulation-form fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.simulation-form legend { margin-bottom: 16px; color: var(--bordeaux); font-weight: 650; }
+.simulation-form .preparation-primary, .simulation-form .error { margin-top: 18px; }
+.preparation-result { border-left: 4px solid var(--bordeaux); }
+.preparation-result-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.preparation-result-head h2 { margin: 0; }
+.preparation-details { margin: 14px 0 0; display: flex; gap: 18px 28px; flex-wrap: wrap; }
+.preparation-details dt { color: var(--muted); font-size: .82rem; }
+.preparation-details dd { margin: 5px 0 0; font-weight: 650; }
+@media (max-width: 620px) {
+  .seance-workspace .panel { padding: 16px; }
+  .simulation-fields { grid-template-columns: 1fr; }
+  .seance-pagination { justify-content: flex-start; }
+}

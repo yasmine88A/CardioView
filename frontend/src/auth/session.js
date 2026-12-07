@@ -18,7 +18,7 @@ export function canAccessPage(user, path) {
 }
 
 export function safeReturnTo(path) {
-  return ['/', '/preparation', '/importation'].includes(path) ? path : '/importation'
+  return ['/', '/preparation', '/importation', '/seances', '/simulations/nouvelle'].includes(path) ? path : '/importation'
 }
 
 export function errorMessage(error, context = 'request') {

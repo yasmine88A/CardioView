@@ -1,7 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import Brand from './Brand.jsx'
 import { useAuth } from '../auth/AuthProvider.jsx'
-import { ROLE_LABELS } from '../auth/session.js'
+import { canAccessPage, ROLE_LABELS } from '../auth/session.js'
 
 export default function AuthenticatedLayout() {
   const { user, controller } = useAuth()
@@ -12,6 +12,7 @@ export default function AuthenticatedLayout() {
     </header>
     <aside className="sidebar"><p className="nav-label">MON ESPACE</p>
       <NavLink className={({ isActive }) => isActive ? 'nav-current' : 'nav-link'} to="/importation">Importation</NavLink>
+      {canAccessPage(user, '/seances') && <NavLink className={({ isActive }) => isActive ? 'nav-current' : 'nav-link'} to="/seances">Séances</NavLink>}
       <NavLink className={({ isActive }) => isActive ? 'nav-current' : 'nav-link'} to="/preparation">Préparation</NavLink>
       <div className="sidebar-note"><strong>Yasmine & Fadwa</strong><span>EMSI Casablanca Centre</span><span>2026–2027</span></div>
     </aside>

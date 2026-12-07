@@ -1,0 +1,309 @@
+{
+  "task": "C3-13",
+  "baseCommit": "23d6161db6b703b7492af2a03f4baa074589068d",
+  "frontend": {
+    "nodePassed": 71,
+    "reactPassed": 51,
+    "newReactTests": 17,
+    "failed": 0,
+    "skipped": 0,
+    "viteBuild": "PASSED"
+  },
+  "http": {
+    "passed": 18,
+    "checks": [
+      {
+        "name": "anonyme: liste refusee",
+        "passed": true
+      },
+      {
+        "name": "OPERATEUR_SUIVI: session Vite et backend isole concordants",
+        "passed": true
+      },
+      {
+        "name": "RESPONSABLE_DONNEES: session Vite et backend isole concordants",
+        "passed": true
+      },
+      {
+        "name": "deux roles: import reel avec quatre mesures chacun",
+        "passed": true
+      },
+      {
+        "name": "operateur: filtre importe et exclusion de la seance tierce",
+        "passed": true
+      },
+      {
+        "name": "operateur: deux executions PREPARED, quatre mesures partagees",
+        "passed": true
+      },
+      {
+        "name": "operateur: simulation PREPARED visible et zero mesure",
+        "passed": true
+      },
+      {
+        "name": "operateur: preparation de la seance tierce refusee",
+        "passed": true
+      },
+      {
+        "name": "operateur: source simulee refusee par la route importee",
+        "passed": true
+      },
+      {
+        "name": "operateur: validation serveur du formulaire",
+        "passed": true
+      },
+      {
+        "name": "operateur: POST sans CSRF refuse sur /api/simulations",
+        "passed": true
+      },
+      {
+        "name": "operateur: POST sans CSRF refuse sur /api/seances/1/executions",
+        "passed": true
+      },
+      {
+        "name": "responsable: liste refusee",
+        "passed": true
+      },
+      {
+        "name": "responsable: simulation refusee avec CSRF valide",
+        "passed": true
+      },
+      {
+        "name": "responsable: preparation de sa seance refusee avec CSRF valide",
+        "passed": true
+      },
+      {
+        "name": "responsable: bilan de son import toujours accessible",
+        "passed": true
+      },
+      {
+        "name": "deconnexion confirmee sur une session de demonstration",
+        "passed": true
+      },
+      {
+        "name": "deconnexion confirmee sur une session de demonstration",
+        "passed": true
+      }
+    ],
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/seances?page=0&size=20",
+        "status": 401
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/seances/import",
+        "status": 201
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/seances/import",
+        "status": 201
+      },
+      {
+        "method": "GET",
+        "path": "/api/seances?page=0&size=100&source=IMPORTED",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/seances/1/executions",
+        "status": 201
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/seances/1/executions",
+        "status": 201
+      },
+      {
+        "method": "GET",
+        "path": "/api/seances?page=0&size=100&source=IMPORTED",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/simulations",
+        "status": 201
+      },
+      {
+        "method": "GET",
+        "path": "/api/seances?page=0&size=100&source=SIMULATED",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/seances/2/executions",
+        "status": 403
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/seances/3/executions",
+        "status": 409
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/simulations",
+        "status": 400
+      },
+      {
+        "method": "POST",
+        "path": "/api/simulations",
+        "status": 403
+      },
+      {
+        "method": "POST",
+        "path": "/api/seances/1/executions",
+        "status": 403
+      },
+      {
+        "method": "GET",
+        "path": "/api/seances?page=0&size=20",
+        "status": 403
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/simulations",
+        "status": 403
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/seances/2/executions",
+        "status": 403
+      },
+      {
+        "method": "GET",
+        "path": "/api/seances/2/bilan-import",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/logout",
+        "status": 204
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 401
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/logout",
+        "status": 204
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 401
+      }
+    ]
+  },
+  "browser": {
+    "verified": true,
+    "imported": {
+      "state": "PREPARED",
+      "position": 0,
+      "originalMeasurements": 4
+    },
+    "simulated": {
+      "state": "PREPARED",
+      "position": 0,
+      "measurements": 0
+    }
+  },
+  "isolatedPostgres": {
+    "port": 55439,
+    "migrations": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "exactSigned64BitSeedVerified": true
+  },
+  "protected": {
+    "55432": "Stopped; persistent volume preserved; last verified count 481, not recounted",
+    "55434": "Not accessed"
+  },
+  "backendChanged": false
+}
