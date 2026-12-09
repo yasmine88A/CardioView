@@ -26,6 +26,14 @@ public class ExecutionController {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(executions.read(id));
     }
 
+    @GetMapping("/mesures")
+    public ResponseEntity<ExecutionMeasurements> measurements(@PathVariable long id,
+            @RequestParam(defaultValue = "0") int afterPosition, @RequestParam(defaultValue = "250") int limit) {
+        requirePositiveId(id);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(executions.readMeasurements(id, afterPosition, limit));
+    }
+
     @PostMapping("/{action:demarrer|pause|reprendre|arreter}")
     public ResponseEntity<ExecutionView> command(@PathVariable Long id, @PathVariable String action) {
         requirePositiveId(id);

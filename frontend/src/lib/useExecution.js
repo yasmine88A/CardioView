@@ -7,6 +7,7 @@ const OBSERVATION_MS = 60_000
 
 export function useExecution(client, id, ownerId) {
   const inFlight = useRef(null)
+  const confirmationQueued = useRef(false)
   const [execution, setExecution] = useState(null)
   const [pending, setPending] = useState('read')
   const [readError, setReadError] = useState('')
@@ -57,7 +58,13 @@ export function useExecution(client, id, ownerId) {
     } finally {
       if (inFlight.current === operation) {
         inFlight.current = null
-        if (!controller.signal.aborted) setPending(null)
+        if (!controller.signal.aborted) {
+          setPending(null)
+          if (confirmationQueued.current) {
+            confirmationQueued.current = false
+            void run(null, true)
+          }
+        }
       }
     }
   }, [client, id, ownerId])
@@ -67,6 +74,7 @@ export function useExecution(client, id, ownerId) {
     return () => {
       inFlight.current?.controller.abort()
       inFlight.current = null
+      confirmationQueued.current = false
     }
   }, [run])
 
@@ -90,6 +98,10 @@ export function useExecution(client, id, ownerId) {
   return {
     execution, pending, readError, commandError, observing: Boolean(observeUntil),
     refresh: () => run(),
+    confirm: () => {
+      if (inFlight.current) confirmationQueued.current = true
+      else void run(null, true)
+    },
     sendCommand: action => run(action),
   }
 }

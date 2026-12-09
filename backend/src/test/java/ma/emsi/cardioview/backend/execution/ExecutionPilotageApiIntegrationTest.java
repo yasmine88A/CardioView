@@ -408,6 +408,93 @@ class ExecutionPilotageApiIntegrationTest {
 
     private record ImportedPlayback(long session, long id) { }
 
+    @Test
+    void measurementPagesFollowPlaybackPositionInsteadOfGappedCsvIndexes() throws Exception {
+        Client owner = client(OPERATEUR_SUIVI);
+        var imported = prepareReplay(owner, """
+                Time [s],HR
+                0.25,70.125
+                0.4,invalid
+                1.375,73
+                3.125,76
+                """);
+        var original = originalRows(imported.session());
+        long id = imported.id();
+        long secondRun = prepareReplayExecution(owner, imported.session());
+        measurementPage(owner, id, 0, 2).andExpect(status().isOk())
+                .andExpect(jsonPath("$.points").isEmpty()).andExpect(jsonPath("$.nextPosition").value(0));
+        command(owner, id, "demarrer").andExpect(status().isOk());
+        time.advanceTo(Duration.ofMillis(1375));
+        measurementPage(owner, id, 0, 1).andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.source").value("IMPORTED"))
+                .andExpect(jsonPath("$.positionCourante").value(2))
+                .andExpect(jsonPath("$.nextPosition").value(1))
+                .andExpect(jsonPath("$.points.length()").value(1))
+                .andExpect(jsonPath("$.points[0].index").value(0))
+                .andExpect(jsonPath("$.points[0].bpm").value(70.125));
+        measurementPage(owner, id, 1, 1).andExpect(status().isOk())
+                .andExpect(jsonPath("$.nextPosition").value(2))
+                .andExpect(jsonPath("$.points[0].position").value(2))
+                .andExpect(jsonPath("$.points[0].index").value(2))
+                .andExpect(jsonPath("$.points[0].elapsedSeconds").value(1.375));
+        measurementPage(owner, id, 2, 2).andExpect(status().isOk()).andExpect(jsonPath("$.points").isEmpty());
+        measurementPage(owner, secondRun, 0, 2).andExpect(status().isOk()).andExpect(jsonPath("$.points").isEmpty());
+        assertThat(originalRows(imported.session())).isEqualTo(original);
+    }
+
+    @Test
+    void simulatedHistoryIsScopedToTheExecutionAndReflectsTerminalStateWithoutNewBpm() throws Exception {
+        Client owner = client(OPERATEUR_SUIVI);
+        long id = prepare(owner, 5, 2);
+        long other = prepare(owner, 5, 2);
+        command(owner, id, "demarrer").andExpect(status().isOk());
+        time.advanceTo(Duration.ofSeconds(5));
+        measurementPage(owner, id, 0, 250).andExpect(status().isOk())
+                .andExpect(jsonPath("$.source").value("SIMULATED"))
+                .andExpect(jsonPath("$.etat").value("FINISHED"))
+                .andExpect(jsonPath("$.nextPosition").value(2))
+                .andExpect(jsonPath("$.points.length()").value(2))
+                .andExpect(jsonPath("$.points[0].elapsedSeconds").value(2))
+                .andExpect(jsonPath("$.points[0].bpm").value(78.5928))
+                .andExpect(jsonPath("$.points[1].position").value(2));
+        measurementPage(owner, other, 0, 250).andExpect(status().isOk()).andExpect(jsonPath("$.points").isEmpty());
+    }
+
+    @Test
+    void legacySimulationsReportMissingPositionsWithoutMakingUpMeasures() throws Exception {
+        Client owner = client(OPERATEUR_SUIVI);
+        long id = prepare(owner, 8, 2);
+        jdbc.update("""
+                UPDATE cardioview.execution SET etat = 'PAUSED', position_courante = 2, date_debut = ? WHERE id = ?
+                """, UTC_START, id);
+        measurementPage(owner, id, 0, 1).andExpect(status().isOk())
+                .andExpect(jsonPath("$.positionCourante").value(2))
+                .andExpect(jsonPath("$.nextPosition").value(1))
+                .andExpect(jsonPath("$.points").isEmpty());
+        measurementPage(owner, id, 1, 1).andExpect(status().isOk())
+                .andExpect(jsonPath("$.nextPosition").value(2))
+                .andExpect(jsonPath("$.points").isEmpty());
+    }
+
+    @Test
+    void measurementPagesRequireTheOperatorOwnerAndValidatePagination() throws Exception {
+        Client owner = client(OPERATEUR_SUIVI);
+        long id = prepare(owner, 5, 2);
+        mvc.perform(get("/executions/{id}/mesures", id)).andExpect(status().isUnauthorized());
+        measurementPage(client(RESPONSABLE_DONNEES), id, 0, 1).andExpect(status().isForbidden());
+        measurementPage(client(OPERATEUR_SUIVI), id, 0, 1).andExpect(status().isForbidden());
+        measurementPage(owner, id, -1, 1).andExpect(status().isBadRequest());
+        measurementPage(owner, id, 1, 1).andExpect(status().isBadRequest());
+        measurementPage(owner, id, 0, 251).andExpect(status().isBadRequest());
+        measurementPage(owner, id, 0, 0).andExpect(status().isBadRequest());
+    }
+
+    private ResultActions measurementPage(Client owner, long id, int afterPosition, int limit) throws Exception {
+        return mvc.perform(get("/executions/{id}/mesures", id).session(owner.token().session())
+                .param("afterPosition", String.valueOf(afterPosition)).param("limit", String.valueOf(limit)));
+    }
+
     private ImportedPlayback prepareReplay(Client owner, String csvText) throws Exception {
         var file = new MockMultipartFile("file", "c312.csv", "text/csv", csvText.getBytes(StandardCharsets.UTF_8));
         long session = body(send(multipart("/seances/import").file(file), owner.token())

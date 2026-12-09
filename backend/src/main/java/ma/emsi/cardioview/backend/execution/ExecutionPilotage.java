@@ -5,6 +5,7 @@ import ma.emsi.cardioview.backend.domain.ExecutionSnapshot;
 import ma.emsi.cardioview.backend.domain.SourceType;
 import ma.emsi.cardioview.backend.iot.IotGateway;
 import ma.emsi.cardioview.backend.suivi.SuiviPoint;
+import ma.emsi.cardioview.backend.suivi.SuiviState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -69,6 +70,7 @@ class ExecutionPilotage {
                     }
                 }
             }
+            events.publishEvent(new SuiviState(id, view.operateurId(), view.source(), view.etat()));
             return view;
         }
     }
@@ -110,6 +112,8 @@ class ExecutionPilotage {
                 if (point != null) {
                     events.publishEvent(new SuiviPoint(execution.id, execution.operatorId, execution.mode, nextPosition,
                             next.etat(), point.index(), point.elapsedSeconds(), point.bpm()));
+                } else if (step.finished()) {
+                    events.publishEvent(new SuiviState(execution.id, execution.operatorId, execution.mode, next));
                 }
                 if (step.finished()) {
                     discard(execution);
@@ -128,7 +132,9 @@ class ExecutionPilotage {
         var current = execution.state;
         var stopped = ExecutionCommand.ARRETER.apply(current, scheduler.utcNow());
         try {
-            progress.replace(execution.id, execution.operatorId, execution.mode, current, stopped, null);
+            if (progress.replace(execution.id, execution.operatorId, execution.mode, current, stopped, null)) {
+                events.publishEvent(new SuiviState(execution.id, execution.operatorId, execution.mode, stopped));
+            }
         } catch (RuntimeException persistenceFailure) {
             log.error("Impossible de conserver l'arrêt de l'exécution {}.", execution.id, persistenceFailure);
         }

@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Préparation et transitions transactionnelles des exécutions appartenant à l'opérateur. */
 @Service
@@ -26,10 +28,12 @@ public class ExecutionService {
     private final SeanceAccess access;
     private final ImportedReplay replays;
     private final IotGateway iot;
+    private final MesureRepository measures;
 
     public ExecutionService(UtilisateurRepository users, SeanceRepository sessions,
                             ConfigurationSimulationRepository configurations,
-                            ExecutionRepository executions, SeanceAccess access, ImportedReplay replays, IotGateway iot) {
+                            ExecutionRepository executions, SeanceAccess access, ImportedReplay replays, IotGateway iot,
+                            MesureRepository measures) {
         this.users = users;
         this.sessions = sessions;
         this.configurations = configurations;
@@ -37,6 +41,7 @@ public class ExecutionService {
         this.access = access;
         this.replays = replays;
         this.iot = iot;
+        this.measures = measures;
     }
 
     public ExecutionView prepareSimulation(SimulationParameters parameters) {
@@ -70,6 +75,32 @@ public class ExecutionService {
                 ? replays.latest(execution.getSeance().getId(), execution.getPositionCourante()).orElse(null)
                 : null;
         return view(execution, latest);
+    }
+
+    @Transactional(readOnly = true)
+    public ExecutionMeasurements readMeasurements(long id, int afterPosition, int limit) {
+        var execution = ownedExecution(id, currentOperator(false), false);
+        var state = execution.snapshot();
+        int committedPosition = state.positionCourante();
+        if (afterPosition < 0 || afterPosition > committedPosition || limit < 1 || limit > 250) {
+            throw new IllegalArgumentException("Curseur de mesure ou taille de page invalide.");
+        }
+        int through = afterPosition + Math.min(limit, committedPosition - afterPosition);
+        var source = execution.getMode();
+        if (through == afterPosition) {
+            return new ExecutionMeasurements(id, source, state.etat(), committedPosition, through, List.of());
+        }
+        boolean imported = source == SourceType.IMPORTED;
+        var rows = imported
+                ? measures.importedPlaybackWindow(execution.getSeance().getId(), afterPosition, through - afterPosition)
+                : measures.simulatedPlaybackWindow(id, afterPosition, through);
+        var points = new ArrayList<ExecutionMeasurements.Point>(rows.size());
+        int importedPosition = afterPosition;
+        for (Mesure row : rows) {
+            int position = imported ? ++importedPosition : row.getIndexMesure() + 1;
+            points.add(new ExecutionMeasurements.Point(position, row.getIndexMesure(), row.getElapsedSeconds(), row.getBpm()));
+        }
+        return new ExecutionMeasurements(id, source, state.etat(), committedPosition, through, points);
     }
 
     record CommandResult(ExecutionView view, ExecutionTimeline timeline) { }

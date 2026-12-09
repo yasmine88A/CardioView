@@ -1,6 +1,6 @@
 import React from 'react'
-import { afterEach, expect, test, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../src/App.jsx'
 import { AuthProvider } from '../src/auth/AuthProvider.jsx'
@@ -20,14 +20,30 @@ function view(state = 'PREPARED', { id = 9, source = 'IMPORTED', position = 0, p
   }
 }
 
-function mount(path = '/suivi/9', { profile = operator, read = () => reply(view()), write, csrf } = {}) {
+function page(etat, positionCourante, {
+  id = 9, source = 'IMPORTED', nextPosition = positionCourante, points = [],
+} = {}) {
+  return { executionId: id, source, etat, positionCourante, nextPosition, points }
+}
+
+function mount(path = '/suivi/9', { profile = operator, read = () => reply(view()), write, csrf, history } = {}) {
   let account = profile
+  let lastView
   const fetchImpl = vi.fn((path, options) => {
     if (path === '/api/auth/me') return account ? reply(account) : reply({ code: 'AUTHENTICATION_REQUIRED' }, 401)
     if (path === '/api/auth/csrf') return csrf ? csrf() : reply({ headerName: 'X-CSRF-TOKEN', token: 'jeton-test' })
     if (path === '/api/auth/login') return reply(account = operator)
     if (path === '/api/seances?page=0&size=20') return reply({ content: [], page: 0, size: 20, hasNext: false })
-    if (/^\/api\/executions\/\d+$/.test(path)) return read(path, options)
+    if (/^\/api\/executions\/\d+$/.test(path)) return Promise.resolve(read(path, options)).then(async response => {
+      if (response.ok) lastView = await response.clone().json()
+      return response
+    })
+    if (path.includes('/mesures?')) {
+      const after = Number(new URLSearchParams(path.split('?')[1]).get('afterPosition'))
+      if (history) return history(after, options)
+      const known = Math.max(after, lastView.etat.positionCourante)
+      return reply(page(lastView.etat.etat, known, { id: lastView.id, source: lastView.source }))
+    }
     if (path.startsWith('/api/executions/') && options.method === 'POST' && write) return write(path, options)
     throw new Error('Requête imprévue ' + path)
   })
@@ -41,8 +57,26 @@ const callsFor = (request, path) => request.mock.calls.filter(([url]) => url ===
 const tick = async ms => { await act(async () => { await vi.advanceTimersByTimeAsync(ms) }) }
 const settle = async () => { await act(async () => {}) }
 
+const sockets = []
+class TestSocket {
+  constructor(url) { this.url = url; sockets.push(this) }
+  message(value) { this.onmessage?.({ data: JSON.stringify(value) }) }
+  serverClose(code = 1006) { this.onclose?.({ code }) }
+  close = vi.fn()
+}
+
+const subscribed = async (id = 9) => {
+  await act(async () => {})
+  await act(async () => sockets.at(-1).message({ type: 'SUBSCRIBED', executionId: id }))
+}
+
+beforeEach(() => {
+  sockets.length = 0
+  vi.stubGlobal('WebSocket', TestSocket)
+})
 afterEach(() => {
   cleanup()
+  vi.unstubAllGlobals()
   vi.useRealTimers()
 })
 
@@ -71,6 +105,8 @@ test('pilote les quatre commandes selon l’état et consulte le point après le
     return reply(commandReply)
   } })
   expect(await screen.findByText('Préparée')).toBeTruthy()
+  expect(action('Démarrer').disabled).toBe(true)
+  await subscribed()
   expect(action('Démarrer').disabled).toBe(false)
   for (const name of ['Pause', 'Reprendre', 'Arrêter']) expect(action(name).disabled).toBe(true)
 
@@ -80,6 +116,7 @@ test('pilote les quatre commandes selon l’état et consulte le point après le
   expect(action('Reprendre').disabled).toBe(true)
   fireEvent.click(action('Pause'))
   expect(await screen.findByText('En pause')).toBeTruthy()
+  expect(screen.getByText('Exécution en pause.')).toBeTruthy()
   expect(screen.getByText('72,125 BPM')).toBeTruthy()
   expect(screen.getByText('0,875 s')).toBeTruthy()
   expect(screen.getByText('Index d’origine 2 · ligne CSV 4')).toBeTruthy()
@@ -89,6 +126,8 @@ test('pilote les quatre commandes selon l’état et consulte le point après le
   expect(await screen.findByText('En cours')).toBeTruthy()
   fireEvent.click(action('Arrêter'))
   expect(await screen.findByText('Arrêtée')).toBeTruthy()
+  expect(screen.getByText('Exécution arrêtée.')).toBeTruthy()
+  expect(screen.queryByText('Exécution terminée.')).toBeNull()
   for (const name of ['Démarrer', 'Pause', 'Reprendre', 'Arrêter']) expect(action(name).disabled).toBe(true)
   expect(screen.getByText('72,125 BPM')).toBeTruthy()
 
@@ -109,6 +148,7 @@ test('une commande en cours bloque les doubles clics et un conflit relit l’ét
   const write = vi.fn(() => pending.promise)
   const network = mount('/suivi/9', { read: () => reply(current), write })
   await screen.findByText('Préparée')
+  await subscribed()
   const start = action('Démarrer')
   fireEvent.click(start)
   fireEvent.click(start)
@@ -127,6 +167,7 @@ test('une commande en cours bloque les doubles clics et un conflit relit l’ét
 test('un refus du jeton CSRF empêche le POST et laisse l’opérateur vérifier l’état', async () => {
   const network = mount('/suivi/9', { csrf: () => reply({ code: 'ACCESS_DENIED' }, 403) })
   await screen.findByText('Préparée')
+  await subscribed()
   fireEvent.click(action('Démarrer'))
   expect((await screen.findByRole('alert')).textContent).toMatch(/CSRF/)
   await waitFor(() => expect(action('Démarrer').disabled).toBe(false))
@@ -155,6 +196,7 @@ test('une lecture refusée signale l’accès et n’affiche aucune commande', a
   mount('/suivi/9', { read: () => reply({ code: 'ACCESS_DENIED' }, 403) })
   expect((await screen.findByRole('alert')).textContent).toMatch(/inaccessible/)
   expect(screen.queryByRole('button', { name: 'Démarrer' })).toBeNull()
+  expect(sockets).toHaveLength(0)
 })
 
 test('une réponse incohérente est rejetée puis le nouvel essai affiche l’exécution', async () => {
@@ -174,6 +216,7 @@ test('l’actualisation REST se répète pendant la lecture puis s’arrête en 
   await settle()
   expect(screen.getByText('En cours')).toBeTruthy()
   expect(screen.getByText('Aucune mesure relue pour le moment.')).toBeTruthy()
+  await subscribed()
 
   current = view('RUNNING', { position: 1, point: original })
   await tick(1000)
@@ -234,7 +277,7 @@ test('la fenêtre d’observation se ferme sans interaction et une actualisation
   vi.useFakeTimers()
   const network = mount('/suivi/9', { read: () => reply(view('RUNNING', { source: 'SIMULATED' })) })
   await settle()
-  expect(screen.queryByText(/BPM/)).toBeNull()
+  expect(screen.queryByText(/^\d.* BPM$/)).toBeNull()
   await tick(59_999)
   await tick(1001)
   expect(screen.getByText(/Actualisation automatique en pause/)).toBeTruthy()
@@ -245,6 +288,122 @@ test('la fenêtre d’observation se ferme sans interaction et une actualisation
   expect(screen.getByText(/Actualisation REST toutes les secondes/)).toBeTruthy()
   await tick(1000)
   expect(callsFor(network, '/api/executions/9')).toHaveLength(before + 2)
+})
+
+test.each(['IMPORTED', 'SIMULATED'])('affiche le BPM %s en direct et dédoublonne les points', async source => {
+  mount('/suivi/9', { read: () => reply(view('RUNNING', { source })) })
+  await screen.findByText('En cours')
+  await subscribed()
+  const point = { type: 'POINT', executionId: 9, position: 1, index: 4, source, etat: 'RUNNING',
+    elapsedSeconds: 1.25, bpm: 78.5928 }
+  await act(async () => { sockets.at(-1).message(point); sockets.at(-1).message(point) })
+  expect(screen.getByText('78,5928 BPM')).toBeTruthy()
+  expect(screen.getByText('1 point affiché')).toBeTruthy()
+  expect(screen.getByRole('region', { name: 'Fréquence cardiaque' }).querySelector('svg')).toBeTruthy()
+})
+
+test('le démarrage exige un SUBSCRIBED pour cette exécution', async () => {
+  mount()
+  await screen.findByText('Préparée')
+  expect(sockets.at(-1).url).toMatch(/\/ws\/suivi\?executionId=9$/)
+  expect(action('Démarrer').disabled).toBe(true)
+  await subscribed(8)
+  expect(screen.getByText(/Réponse du suivi en direct invalide/)).toBeTruthy()
+  expect(action('Démarrer').disabled).toBe(true)
+  fireEvent.click(action('Reconnecter le suivi'))
+  await subscribed()
+  expect(action('Démarrer').disabled).toBe(false)
+})
+
+test('la coupure WebSocket préserve les commandes REST, une révocation efface le graphique', async () => {
+  mount('/suivi/9', { read: () => reply(view('RUNNING', { source: 'SIMULATED' })) })
+  await screen.findByText('En cours')
+  await subscribed()
+  await act(async () => sockets.at(-1).message({ type: 'POINT', executionId: 9, position: 1, index: 0,
+    source: 'SIMULATED', etat: 'RUNNING', elapsedSeconds: 1, bpm: 83 }))
+  await act(async () => sockets.at(-1).serverClose())
+  expect(screen.getByText('Connexion au suivi interrompue.')).toBeTruthy()
+  expect(action('Pause').disabled).toBe(false)
+  expect(within(screen.getByText('BPM actuel').parentElement).getByText('83 BPM')).toBeTruthy()
+  fireEvent.click(action('Reconnecter le suivi'))
+  await subscribed()
+  await act(async () => sockets.at(-1).serverClose(1008))
+  expect(screen.queryByText('83 BPM')).toBeNull()
+  expect(screen.getByText('Le serveur a fermé l’accès au suivi.')).toBeTruthy()
+})
+
+test('reprend au dernier curseur et fusionne en ordre les points reçus pendant le rattrapage', async () => {
+  vi.useFakeTimers()
+  const waiting = deferred()
+  let current = view('RUNNING', { source: 'SIMULATED', position: 1 })
+  const first = { position: 1, index: 0, elapsedSeconds: 1, bpm: 78 }
+  const second = { position: 2, index: 1, elapsedSeconds: 2, bpm: 81 }
+  const third = { position: 3, index: 2, elapsedSeconds: 3, bpm: 83 }
+  const history = vi.fn(after => after === 0
+    ? reply(page('RUNNING', 1, { source: 'SIMULATED', points: [first] })) : waiting.promise)
+  mount('/suivi/9', { read: () => reply(current), history })
+  await settle()
+  await subscribed()
+  expect(screen.getByText('1 point affiché')).toBeTruthy()
+
+  const disconnected = sockets.at(-1)
+  await act(async () => disconnected.serverClose())
+  await tick(1000)
+  expect(sockets.at(-1)).not.toBe(disconnected)
+  await subscribed()
+  expect(screen.getByText('Récupération des mesures…')).toBeTruthy()
+  expect(history.mock.calls.map(([cursor]) => cursor)).toEqual([0, 1])
+
+  const frame = { type: 'POINT', etat: 'RUNNING', executionId: 9, source: 'SIMULATED' }
+  await act(async () => sockets.at(-1).message({ ...frame, ...third }))
+  current = view('RUNNING', { source: 'SIMULATED', position: 3 })
+  await act(async () => waiting.resolve(reply(page('RUNNING', 3, { source: 'SIMULATED', points: [second, third] }))))
+  await act(async () => sockets.at(-1).message({ ...frame, ...second }))
+  expect(screen.getByText('3 points affichés')).toBeTruthy()
+  const value = within(screen.getByText('BPM actuel').parentElement)
+  expect(value.getByText('83 BPM')).toBeTruthy()
+  expect(screen.getByText('Suivi en direct')).toBeTruthy()
+})
+
+test('le rechargement récupère toutes les pages et signale les positions historiques sans mesure', async () => {
+  const history = vi.fn(after => reply(page('FINISHED', 251, { source: 'SIMULATED',
+    nextPosition: after === 0 ? 250 : 251, points: after === 0 ? []
+      : [{ position: 251, index: 250, elapsedSeconds: 251, bpm: 79 }],
+  })))
+  mount('/suivi/9', { read: () => reply(view('FINISHED', { source: 'SIMULATED', position: 251 })), history })
+  await screen.findByText('Terminée')
+  await subscribed()
+  expect(history.mock.calls.map(([cursor]) => cursor)).toEqual([0, 250])
+  expect(screen.getByText('1 point affiché')).toBeTruthy()
+  expect(screen.getByText(/positions historiques/)).toBeTruthy()
+  expect(screen.getByText('Exécution terminée.')).toBeTruthy()
+})
+
+test('une fin signalée sans point réconcilie l’état REST', async () => {
+  let current = view('RUNNING')
+  const network = mount('/suivi/9', { read: () => reply(current) })
+  await screen.findByText('En cours')
+  await subscribed()
+  current = view('FINISHED')
+  await act(async () => sockets.at(-1).message({ type: 'STATE', executionId: 9, source: 'IMPORTED',
+    etat: 'FINISHED', position: 0 }))
+  expect(await screen.findByText('Terminée')).toBeTruthy()
+  expect(screen.getByText('Exécution terminée.')).toBeTruthy()
+  expect(callsFor(network, '/api/executions/9')).toHaveLength(2)
+})
+
+test('un rattrapage refusé ne révèle aucune mesure et ne se reconnecte pas automatiquement', async () => {
+  vi.useFakeTimers()
+  const history = vi.fn(() => reply({ code: 'ACCESS_DENIED' }, 403))
+  mount('/suivi/9', { history })
+  await settle()
+  await subscribed()
+  expect(screen.getByText('Le serveur a fermé l’accès au suivi.')).toBeTruthy()
+  expect(screen.queryByText(/points affichés/)).toBeNull()
+  expect(action('Démarrer').disabled).toBe(true)
+  await tick(12_000)
+  expect(sockets).toHaveLength(1)
+  expect(history).toHaveBeenCalledTimes(1)
 })
 
 test('une session expirée pendant la lecture retourne à la connexion', async () => {

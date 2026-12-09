@@ -292,7 +292,7 @@ class SuiviSecurityIntegrationTest {
                 assertThat(post(operator, "/executions/" + id + "/demarrer", "", null, true).statusCode()).isEqualTo(200);
                 await(() -> stopped(id));
                 assertThat(measurementCount(id)).isZero();
-                assertThat(stream.messages.poll(150, TimeUnit.MILLISECONDS)).isNull();
+                stream.assertStoppedWithoutPoint();
             }
         }
     }
@@ -311,7 +311,7 @@ class SuiviSecurityIntegrationTest {
                 assertThat(measurementCount(id)).isEqualTo(1);
                 assertThat(jdbc.queryForObject("SELECT position_courante FROM cardioview.execution WHERE id = ?",
                         Integer.class, id)).isZero();
-                assertThat(stream.messages.poll(150, TimeUnit.MILLISECONDS)).isNull();
+                stream.assertStoppedWithoutPoint();
             }
         }
     }
@@ -363,6 +363,32 @@ class SuiviSecurityIntegrationTest {
                     .hasMessageContaining("ck_mesure_provenance");
             assertThat(measurementCount(first)).isZero();
             assertThat(measurementCount(second)).isZero();
+        }
+    }
+
+    @Test
+    void finishingBetweenCadencesSendsAStateAndCatchUpAfterTheSocketCloses() throws Exception {
+        try (var device = connectDevice(false, UnaryOperator.identity()); var operator = login(OPERATEUR_SUIVI)) {
+            var payload = """
+                    {"dureeSecondes":3,"intervalleSecondes":2,"scenario":"STABLE","bpmInitial":78,"graine":42}
+                    """;
+            var result = post(operator, "/simulations", payload, "application/json", true);
+            assertThat(result.statusCode()).isEqualTo(201);
+            long id = json.readTree(result.body()).path("id").asLong();
+            try (var stream = open(operator, id)) {
+                assertThat(post(operator, "/executions/" + id + "/demarrer", "", null, true).statusCode()).isEqualTo(200);
+                stream.assertState("RUNNING", 0);
+                assertPoint(stream.nextPoint(), id, "SIMULATED", "78.5928", "2", "RUNNING");
+                stream.assertState("FINISHED", 1);
+            }
+            try (var reconnected = open(operator, id)) {
+                var history = get(operator.http, "/executions/" + id + "/mesures?afterPosition=0&limit=1");
+                assertThat(history.path("etat").asText()).isEqualTo("FINISHED");
+                assertThat(history.path("nextPosition").asInt()).isEqualTo(1);
+                assertThat(history.path("points")).hasSize(1);
+                assertThat(history.path("points").get(0).path("position").asInt()).isEqualTo(1);
+                assertThat(reconnected.messages).isEmpty();
+            }
         }
     }
 
@@ -606,8 +632,24 @@ class SuiviSecurityIntegrationTest {
 
         JsonNode nextPoint() throws Exception {
             var point = nextMessage();
+            while ("STATE".equals(point.path("type").asText())) {
+                point = nextMessage();
+            }
             assertThat(point.get("type").asText()).isEqualTo("POINT");
             return point;
+        }
+
+        void assertStoppedWithoutPoint() throws Exception {
+            assertState("RUNNING", 0);
+            assertState("STOPPED", 0);
+            assertThat(messages.poll(150, TimeUnit.MILLISECONDS)).isNull();
+        }
+
+        void assertState(String state, int position) throws Exception {
+            var frame = nextMessage();
+            assertThat(frame.path("type").asText()).isEqualTo("STATE");
+            assertThat(frame.path("etat").asText()).isEqualTo(state);
+            assertThat(frame.path("position").asInt()).isEqualTo(position);
         }
 
         void assertPolicyClose() throws Exception {

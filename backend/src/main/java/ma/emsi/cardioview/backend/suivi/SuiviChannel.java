@@ -56,12 +56,24 @@ class SuiviChannel extends AbstractWebSocketHandler {
 
     @EventListener
     public void publish(SuiviPoint point) {
+        dispatch(point.executionId(), point.operatorId(), Map.of("type", "POINT", "executionId", point.executionId(),
+                "source", point.source(), "position", point.position(), "etat", point.etat(), "index", point.index(),
+                "elapsedSeconds", point.elapsedSeconds(), "bpm", point.bpm()));
+    }
+
+    @EventListener
+    public void publish(SuiviState state) {
+        dispatch(state.executionId(), state.operatorId(), Map.of("type", "STATE", "executionId", state.executionId(),
+                "source", state.source(), "position", state.snapshot().positionCourante(), "etat", state.snapshot().etat()));
+    }
+
+    private void dispatch(long executionId, long operatorId, Map<String, Object> message) {
         for (Connection connection : connections.values()) {
             var subscription = connection.subscription;
-            if (subscription.executionId() == point.executionId() && subscription.operatorId() == point.operatorId()
+            if (subscription.executionId() == executionId && subscription.operatorId() == operatorId
                     && !connection.overloaded) {
                 try {
-                    outbound.execute(() -> deliver(connection, point));
+                    outbound.execute(() -> deliver(connection, message));
                 } catch (RejectedExecutionException full) {
                     connection.overloaded = true;
                 }
@@ -69,13 +81,10 @@ class SuiviChannel extends AbstractWebSocketHandler {
         }
     }
 
-    private void deliver(Connection connection, SuiviPoint point) {
+    private void deliver(Connection connection, Object message) {
         synchronized (connection) {
             if (connection.socket.isOpen() && check(connection)) {
-                // Ne jamais sérialiser le principal, le cookie, ni l'identifiant de l'opérateur.
-                send(connection, Map.of("type", "POINT", "executionId", point.executionId(), "source", point.source(),
-                        "position", point.position(), "etat", point.etat(), "index", point.index(),
-                        "elapsedSeconds", point.elapsedSeconds(), "bpm", point.bpm()));
+                send(connection, message);
             }
         }
     }
