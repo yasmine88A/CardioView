@@ -32,6 +32,8 @@ public class SecurityConfig {
                 .authenticationProvider(provider)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**", "/auth/csrf").permitAll()
+                        // Canal machine : vérification du jeton dans le handshake, indépendamment de la session navigateur.
+                        .requestMatchers(HttpMethod.GET, "/ws/iot").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/auth/me").authenticated()
                         .requestMatchers(HttpMethod.POST, "/seances/import").hasAnyRole(RESPONSABLE_DONNEES, OPERATEUR_SUIVI)

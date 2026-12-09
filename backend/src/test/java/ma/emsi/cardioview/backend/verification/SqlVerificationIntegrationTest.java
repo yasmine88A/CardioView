@@ -258,7 +258,7 @@ class SqlVerificationIntegrationTest {
         String raw = tx.execute(status -> jdbc.queryForObject(query, String.class));
         JsonNode report = json.readTree(raw);
         assertThat(report.path("database").asText()).isEqualTo("cardioview_test_c3_20");
-        assertThat(report.path("migrations").findValuesAsText("version")).containsExactly("1", "2", "3", "4");
+        assertThat(report.path("migrations").findValuesAsText("version")).containsExactly("1", "2", "3", "4", "5");
         for (JsonNode migration : report.path("migrations")) { assertThat(migration.path("success").asBoolean()).isTrue(); }
         assertThat(report.path("counts").path("sessions").asInt()).isEqualTo(2);
         assertThat(report.path("counts").path("measurements").asInt()).isEqualTo(4);

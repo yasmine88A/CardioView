@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$IncludeRest, [switch]$IncludePilotage)
+param([switch]$IncludeRest, [switch]$IncludePilotage, [switch]$IncludeIotSmoke)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $previousJava = $env:JAVA_HOME
@@ -10,6 +10,7 @@ try {
     $runnerArguments = @('./scripts/test_sql_verification.py')
     if ($IncludeRest) { $runnerArguments += '--rest' }
     if ($IncludePilotage) { $runnerArguments += '--pilotage' }
+    if ($IncludeIotSmoke) { $runnerArguments += '--iot-smoke' }
     & python @runnerArguments
     if ($LASTEXITCODE -ne 0) { throw 'Echec des verifications SQL. Consulter tmp/c3-20.' }
 } finally {

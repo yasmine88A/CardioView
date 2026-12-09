@@ -3,6 +3,7 @@ package ma.emsi.cardioview.backend.execution;
 import ma.emsi.cardioview.backend.auth.CardioUser;
 import ma.emsi.cardioview.backend.auth.SeanceAccess;
 import ma.emsi.cardioview.backend.domain.*;
+import ma.emsi.cardioview.backend.iot.IotGateway;
 import ma.emsi.cardioview.backend.persistence.*;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
@@ -24,16 +25,18 @@ public class ExecutionService {
     private final ExecutionRepository executions;
     private final SeanceAccess access;
     private final ImportedReplay replays;
+    private final IotGateway iot;
 
     public ExecutionService(UtilisateurRepository users, SeanceRepository sessions,
                             ConfigurationSimulationRepository configurations,
-                            ExecutionRepository executions, SeanceAccess access, ImportedReplay replays) {
+                            ExecutionRepository executions, SeanceAccess access, ImportedReplay replays, IotGateway iot) {
         this.users = users;
         this.sessions = sessions;
         this.configurations = configurations;
         this.executions = executions;
         this.access = access;
         this.replays = replays;
+        this.iot = iot;
     }
 
     public ExecutionView prepareSimulation(SimulationParameters parameters) {
@@ -86,7 +89,7 @@ public class ExecutionService {
         if (command == ExecutionCommand.DEMARRER || (command == ExecutionCommand.REPRENDRE && !runtimeAvailable)) {
             long sessionId = execution.getSeance().getId();
             timeline = imported ? replays.open(sessionId, current.positionCourante())
-                    : new SimulationTimeline(sessionId, executionId, execution.getConfigurationSimulation());
+                    : new SimulationTimeline(sessionId, executionId, execution.getConfigurationSimulation(), iot.requireLink());
         }
         execution.conserverEtat(next);
         return new CommandResult(view(execution), timeline);

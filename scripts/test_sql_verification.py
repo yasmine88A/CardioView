@@ -54,9 +54,10 @@ def protected_snapshot():
     return snapshot
 
 
-def run(include_rest, include_pilotage):
+def run(include_rest, include_pilotage, include_iot_smoke):
+    include_pilotage = include_pilotage or include_iot_smoke
     include_rest = include_rest or include_pilotage
-    task = "C3-11/C3-12/C3-23" if include_pilotage else ("C3-21" if include_rest else "C3-20")
+    task = "C3-22" if include_iot_smoke else ("Pilotage et suivi" if include_pilotage else ("C3-21" if include_rest else "C3-20"))
     print(task + " evidence: " + str(OUTPUT), flush=True)
     before = None
     if not include_pilotage:
@@ -115,6 +116,9 @@ def run(include_rest, include_pilotage):
             databases.append("cardioview_test_c3_21")
         if include_pilotage:
             databases.extend(["cardioview_test_c3_11", "cardioview_test_c3_23"])
+        if include_iot_smoke:
+            from iot_smoke import DATABASE
+            databases.append(DATABASE)
         for database in databases:
             checked(["docker", "exec", container, "psql", "-X", "-U", "cardioview", "-d", "postgres",
                      "-v", "ON_ERROR_STOP=1", "-c", "CREATE DATABASE " + database])
@@ -190,9 +194,17 @@ def run(include_rest, include_pilotage):
         if include_pilotage:
             summary["iot"] = iot_totals
             summary["functionalChecksNotExecuted"] = [
-                {"check": "WEBSOCKET_IOT_INGRESS", "step": "C3-22", "reason": "IoT ingress is not implemented"},
                 {"check": "REACT_WEBSOCKET_CLIENT", "step": "C3-24", "reason": "React uses the REST controls"}]
             summary["protectedDatabases"] = {str(port): {"contacted": False} for port in (55432, 55434, 55439, 55441)}
+        if include_iot_smoke:
+            from iot_smoke import run_smoke
+            print("Testing packaged backend and IoT simulator on the disposable database.", flush=True)
+            with (OUTPUT / "c322-package.log").open("wb") as log:
+                subprocess.run([*maven[:6], "package", "-DskipTests"], cwd=ROOT, env=environment,
+                               stdout=log, stderr=subprocess.STDOUT, check=True)
+            smoke = run_smoke(ROOT, OUTPUT, environment, container, read_only)
+            summary["iotSmoke"] = smoke
+            save("iot-smoke.json", smoke)
     finally:
         if created:
             with (OUTPUT / "docker-cleanup.log").open("wb") as log:
@@ -227,8 +239,10 @@ if __name__ == "__main__":
         parser.add_argument("--rest", action="store_true", help="Include the C3-21 REST integration suite")
         parser.add_argument("--pilotage", action="store_true",
                             help="Run C3-11, C3-12, C3-23 and regressions without contacting any protected database")
+        parser.add_argument("--iot-smoke", action="store_true",
+                            help="Run the isolated suites and the packaged backend / IoT smoke test")
         arguments = parser.parse_args()
-        run(arguments.rest, arguments.pilotage)
+        run(arguments.rest, arguments.pilotage, arguments.iot_smoke)
     except Exception as error:
         # Do not print environment, connection strings with credentials or Docker inspect data.
         print(type(error).__name__ + ": " + str(error), file=sys.stderr)

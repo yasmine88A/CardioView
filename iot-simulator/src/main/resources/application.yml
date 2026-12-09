@@ -15,4 +15,4 @@ management:
       show-details: never
 cardioview:
   backend-ws-url: ${BACKEND_IOT_WS_URL:ws://localhost:8080/ws/iot}
-# Configuration réservée : aucune connexion ni génération à l'étape 3.1.
+  iot-token: ${CARDIOVIEW_IOT_TOKEN:}

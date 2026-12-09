@@ -13,6 +13,11 @@ public class Mesure {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "seance_id", nullable = false)
     private Seance seance;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "execution_id")
+    private Execution execution;
+    @Enumerated(EnumType.STRING) @Column(nullable = false, length = 16)
+    private SourceType source;
     @Column(name = "index_mesure", nullable = false)
     private int indexMesure;
     @Column(name = "elapsed_seconds", nullable = false, columnDefinition = "numeric")
@@ -21,13 +26,14 @@ public class Mesure {
     private BigDecimal bpm;
     @Column(nullable = false, length = 20)
     private String qualite;
-    @Column(name = "csv_line_number", nullable = false)
-    private long csvLineNumber;
+    @Column(name = "csv_line_number")
+    private Long csvLineNumber;
 
     protected Mesure() { }
 
     public Mesure(Seance seance, ValidatedCsvRow row) {
         this.seance = seance;
+        this.source = SourceType.IMPORTED;
         this.indexMesure = Math.toIntExact(row.sourceIndex());
         this.elapsedSeconds = row.elapsedSeconds();
         this.bpm = row.bpm();
@@ -35,10 +41,25 @@ public class Mesure {
         this.csvLineNumber = row.line();
     }
 
+    public static Mesure simulee(Execution execution, int index, BigDecimal elapsedSeconds, BigDecimal bpm) {
+        if (execution.getMode() != SourceType.SIMULATED) {
+            throw new IllegalArgumentException("Une mesure simulée exige une exécution simulée.");
+        }
+        var mesure = new Mesure();
+        mesure.seance = execution.getSeance();
+        mesure.execution = execution;
+        mesure.source = SourceType.SIMULATED;
+        mesure.indexMesure = index;
+        mesure.elapsedSeconds = elapsedSeconds;
+        mesure.bpm = bpm;
+        mesure.qualite = "VALIDATED";
+        return mesure;
+    }
+
     public Long getId() { return id; }
     public int getIndexMesure() { return indexMesure; }
     public BigDecimal getElapsedSeconds() { return elapsedSeconds; }
     public BigDecimal getBpm() { return bpm; }
     public String getQualite() { return qualite; }
-    public long getCsvLineNumber() { return csvLineNumber; }
+    public Long getCsvLineNumber() { return csvLineNumber; }
 }

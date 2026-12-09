@@ -1,6 +1,7 @@
 package ma.emsi.cardioview.backend.execution;
 
 import ma.emsi.cardioview.backend.auth.SecurityResponses;
+import ma.emsi.cardioview.backend.iot.IotGateway;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -42,6 +43,12 @@ public class ExecutionController {
     ResponseEntity<SecurityResponses.Error> unavailable(ExecutionPilotage.SchedulingUnavailable error) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).cacheControl(CacheControl.noStore())
                 .body(new SecurityResponses.Error(error.code(), "La planification de cette exécution est indisponible."));
+    }
+
+    @ExceptionHandler(IotGateway.Unavailable.class)
+    ResponseEntity<SecurityResponses.Error> iotUnavailable(IotGateway.Unavailable error) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).cacheControl(CacheControl.noStore())
+                .body(new SecurityResponses.Error("SIMULATION_UNAVAILABLE", error.getMessage()));
     }
 
     private static void requirePositiveId(long id) {

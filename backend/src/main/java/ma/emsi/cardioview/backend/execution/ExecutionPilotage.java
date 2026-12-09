@@ -3,10 +3,12 @@ package ma.emsi.cardioview.backend.execution;
 import ma.emsi.cardioview.backend.domain.EtatExecution;
 import ma.emsi.cardioview.backend.domain.ExecutionSnapshot;
 import ma.emsi.cardioview.backend.domain.SourceType;
+import ma.emsi.cardioview.backend.iot.IotGateway;
 import ma.emsi.cardioview.backend.suivi.SuiviPoint;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
@@ -100,7 +102,7 @@ class ExecutionPilotage {
                 var start = execution.state.dateDebut();
                 var next = new ExecutionSnapshot(step.finished() ? EtatExecution.FINISHED : EtatExecution.RUNNING,
                         nextPosition, start, step.finished() ? endAtOrAfterStart(start, scheduler.utcNow()) : null);
-                if (!progress.replace(execution.id, execution.operatorId, execution.mode, execution.state, next)) {
+                if (!progress.replace(execution.id, execution.operatorId, execution.mode, execution.state, next, point)) {
                     discard(execution);
                     return;
                 }
@@ -126,15 +128,29 @@ class ExecutionPilotage {
         var current = execution.state;
         var stopped = ExecutionCommand.ARRETER.apply(current, scheduler.utcNow());
         try {
-            progress.replace(execution.id, execution.operatorId, execution.mode, current, stopped);
+            progress.replace(execution.id, execution.operatorId, execution.mode, current, stopped, null);
         } catch (RuntimeException persistenceFailure) {
             log.error("Impossible de conserver l'arrêt de l'exécution {}.", execution.id, persistenceFailure);
+        }
+    }
+
+    @Scheduled(fixedDelay = 1_000)
+    void stopDisconnectedSimulations() {
+        for (var execution : active.values()) {
+            if (execution.mode == SourceType.SIMULATED && !execution.timeline.isAvailable()) {
+                synchronized (lockFor(execution.id)) {
+                    if (active.get(execution.id) == execution) {
+                        interrupt(execution, new IotGateway.Unavailable());
+                    }
+                }
+            }
         }
     }
 
     private void discard(ActiveExecution execution) {
         active.remove(execution.id, execution);
         execution.cancelTask();
+        execution.timeline.close();
     }
 
     private Object lockFor(long id) {

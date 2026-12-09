@@ -229,8 +229,9 @@ class AuthenticationIntegrationTest {
         var session = login("acteur");
         mvc.perform(get("/auth/logout").session(session)).andExpect(status().isForbidden());
         assertThat(session.isInvalid()).isFalse();
-        for (String path : new String[]{"/login", "/auth/login", "/actuator/env", "/executions", "/ws/suivi", "/ws/iot"})
+        for (String path : new String[]{"/login", "/auth/login", "/actuator/env", "/executions", "/ws/suivi"})
             mvc.perform(get(path).session(session)).andExpect(status().isForbidden());
+        mvc.perform(get("/ws/iot").session(session)).andExpect(status().isUnauthorized());
     }
     @Test void disablingAccountRevokesExistingSession() throws Exception {
         var user = account("acteur", OPERATEUR_SUIVI); var session = login("acteur");

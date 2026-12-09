@@ -3,6 +3,8 @@ package ma.emsi.cardioview.backend.execution;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import ma.emsi.cardioview.backend.auth.AccountProvisioner;
+import ma.emsi.cardioview.backend.iot.IotGateway;
+import ma.emsi.cardioview.backend.support.IotTestLink;
 import ma.emsi.cardioview.backend.support.IsolatedPostgres;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -67,12 +69,14 @@ class ExecutionPilotageApiIntegrationTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired AccountProvisioner accounts;
     @MockitoBean ExecutionScheduler scheduler;
+    @MockitoBean IotGateway iot;
 
     private ManualTime time;
 
     @BeforeEach
     void configureTimeAndVerifyDatabase() {
         assertThat(jdbc.queryForObject("SELECT current_database()", String.class)).isEqualTo(DB);
+        when(iot.requireLink()).thenReturn(new IotTestLink());
         time = new ManualTime();
         when(scheduler.nanoTime()).thenAnswer(invocation -> time.now);
         when(scheduler.utcNow()).thenAnswer(invocation -> UTC_START.plusNanos(time.now));
@@ -109,7 +113,7 @@ class ExecutionPilotageApiIntegrationTest {
         assertThat(jdbc.queryForObject("""
                 SELECT count(*) FROM cardioview.mesure m JOIN cardioview.execution e ON e.seance_id = m.seance_id
                 WHERE e.id = ?
-                """, Long.class, id)).isZero();
+                """, Long.class, id)).isEqualTo(2);
         assertTransitionRejected(owner, id, "demarrer");
         assertTransitionRejected(owner, id, "arreter");
     }

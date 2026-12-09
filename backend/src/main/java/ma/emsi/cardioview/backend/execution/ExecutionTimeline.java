@@ -8,6 +8,10 @@ interface ExecutionTimeline {
 
     Step advance();
 
+    default boolean isAvailable() { return true; }
+
+    default void close() { }
+
     record Point(int index, BigDecimal elapsedSeconds, BigDecimal bpm) { }
 
     record Step(Point point, boolean finished) { }

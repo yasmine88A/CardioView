@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.*;
 @EnabledIfSystemProperty(named = "cardioview.c318.integration", matches = "true")
 class PersistenceMigrationTest {
     @Test
-    void v4PreservesAllExistingV3RowsAndIsIdempotent() throws Exception {
+    void v4AndV5PreserveExistingRowsAndAreIdempotent() throws Exception {
         String password = System.getenv("POSTGRES_PASSWORD");
         assertThat(password).as("POSTGRES_PASSWORD fourni hors Git").isNotBlank();
         String database = "cardioview_test_c3_18_upgrade_" + UUID.randomUUID().toString().replace("-", "");
@@ -47,7 +47,7 @@ class PersistenceMigrationTest {
             fingerprints = fingerprints(sql);
         }
         Flyway after = Flyway.configure().dataSource(url, "cardioview", password)
-                .defaultSchema("cardioview").schemas("cardioview").load();
+                .defaultSchema("cardioview").schemas("cardioview").target("4").load();
         assertThat(after.migrate().migrationsExecuted).isEqualTo(1);
         after.validate();
         try (Connection connection = DriverManager.getConnection(url, "cardioview", password);
@@ -62,14 +62,41 @@ class PersistenceMigrationTest {
             }
         }
         assertThat(after.migrate().migrationsExecuted).isZero();
-        System.out.println("C3-18 : V3 -> V4 vérifiée, données conservées dans " + database);
+        Flyway latest = Flyway.configure().dataSource(url, "cardioview", password)
+                .defaultSchema("cardioview").schemas("cardioview").load();
+        assertThat(latest.migrate().migrationsExecuted).isEqualTo(1);
+        latest.validate();
+        try (Connection connection = DriverManager.getConnection(url, "cardioview", password);
+             Statement sql = connection.createStatement()) {
+            assertThat(fingerprints(sql, true)).isEqualTo(fingerprints);
+            try (ResultSet rows = sql.executeQuery("""
+                    SELECT source, execution_id, csv_line_number FROM cardioview.mesure
+                    ORDER BY index_mesure
+                    """)) {
+                for (long line : new long[]{2, 3}) {
+                    assertThat(rows.next()).isTrue();
+                    assertThat(rows.getString("source")).isEqualTo("IMPORTED");
+                    assertThat(rows.getObject("execution_id")).isNull();
+                    assertThat(rows.getLong("csv_line_number")).isEqualTo(line);
+                }
+                assertThat(rows.next()).isFalse();
+            }
+        }
+        assertThat(latest.migrate().migrationsExecuted).isZero();
+        System.out.println("C3-18 et C3-22 : V3 -> V4 -> V5 vérifiées sur une base isolée.");
     }
 
     private Map<String, String> fingerprints(Statement sql) throws SQLException {
+        return fingerprints(sql, false);
+    }
+
+    private Map<String, String> fingerprints(Statement sql, boolean version5) throws SQLException {
         Map<String, String> values = new LinkedHashMap<>();
         for (String table : new String[]{"utilisateur", "role", "utilisateur_role", "seance", "mesure"}) {
+            String json = version5 && table.equals("mesure")
+                    ? "(to_jsonb(t) - 'source' - 'execution_id')" : "to_jsonb(t)";
             try (ResultSet rows = sql.executeQuery("SELECT md5(coalesce(string_agg(row_data,E'\\n' ORDER BY row_data),'')) "
-                    + "FROM (SELECT to_jsonb(t)::text AS row_data FROM cardioview." + table + " t) snapshot")) {
+                    + "FROM (SELECT " + json + "::text AS row_data FROM cardioview." + table + " t) snapshot")) {
                 rows.next();
                 values.put(table, rows.getString(1));
             }
