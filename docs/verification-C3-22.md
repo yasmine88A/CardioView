@@ -1,5 +1,7 @@
 # C3-22 — Intégration du simulateur IoT
 
+Voir le [lanceur Développement pour Windows](developpement-windows.md) pour démarrer et arrêter l’ensemble des services avec la vérification de la liaison IoT.
+
 ## Lien entre les services
 
 Le simulateur Spring Boot ouvre une connexion WebSocket sur `/ws/iot`. Configurer
@@ -25,7 +27,7 @@ Les réponses en double ou hors de leur demande ne créent pas de point.
 ## Cycle de vie et données
 
 - **Démarrer** vérifie qu'un simulateur est connecté. En son absence, REST répond
-  503 avec `SIMULATION_UNAVAILABLE` et l'exécution reste `PREPARED`.
+  503 avec `IOT_UNAVAILABLE` et l'exécution reste `PREPARED`.
 - **Pause** suspend les demandes au générateur et **Reprendre** conserve la
   même séquence et l'intervalle restant. **Arrêter** libère la séquence.
 - Si le lien tombe, si la réponse est invalide ou si elle n'arrive pas dans le

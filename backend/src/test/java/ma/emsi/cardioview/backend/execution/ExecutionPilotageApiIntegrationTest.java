@@ -529,6 +529,18 @@ class ExecutionPilotageApiIntegrationTest {
     }
 
     @Test
+    void anUnavailableIotLinkLeavesTheExecutionPreparedWithoutScheduling() throws Exception {
+        Client owner = client(OPERATEUR_SUIVI);
+        long id = prepare(owner, 6, 2);
+        when(iot.requireLink()).thenThrow(new IotGateway.Unavailable());
+
+        command(owner, id, "demarrer").andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("IOT_UNAVAILABLE"));
+        assertState(owner, id, "PREPARED", 0, null, null);
+        assertThat(time.liveTasks()).isZero();
+    }
+
+    @Test
     void aSchedulingFailureStopsTheExecutionAndReturnsAnExplicitError() throws Exception {
         Client owner = client(OPERATEUR_SUIVI);
         long id = prepare(owner, 6, 2);

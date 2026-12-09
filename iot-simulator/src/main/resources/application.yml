@@ -13,6 +13,9 @@ management:
   endpoint:
     health:
       show-details: never
+      group:
+        iot:
+          include: iotSimulationClient
 cardioview:
   backend-ws-url: ${BACKEND_IOT_WS_URL:ws://localhost:8080/ws/iot}
   iot-token: ${CARDIOVIEW_IOT_TOKEN:}

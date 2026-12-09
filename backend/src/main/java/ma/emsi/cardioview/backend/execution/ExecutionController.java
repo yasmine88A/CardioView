@@ -56,7 +56,7 @@ public class ExecutionController {
     @ExceptionHandler(IotGateway.Unavailable.class)
     ResponseEntity<SecurityResponses.Error> iotUnavailable(IotGateway.Unavailable error) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).cacheControl(CacheControl.noStore())
-                .body(new SecurityResponses.Error("SIMULATION_UNAVAILABLE", error.getMessage()));
+                .body(new SecurityResponses.Error("IOT_UNAVAILABLE", error.getMessage()));
     }
 
     private static void requirePositiveId(long id) {

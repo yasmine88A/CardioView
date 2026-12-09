@@ -4,7 +4,13 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { MemoryRouter } from 'react-router-dom'
 import App from '../src/App.jsx'
 import { AuthProvider } from '../src/auth/AuthProvider.jsx'
-import { createApiClient } from '../src/lib/httpClient.js'
+import { ApiError, createApiClient } from '../src/lib/httpClient.js'
+import { executionCommandError } from '../src/lib/executionApi.js'
+
+test('distingue la liaison IoT indisponible du refus du planificateur', () => {
+  expect(executionCommandError(new ApiError(503, 'IOT_UNAVAILABLE'))).toMatch(/simulateur IoT est indisponible/)
+  expect(executionCommandError(new ApiError(503, 'SIMULATION_UNAVAILABLE'))).toMatch(/planificateur de cette exécution/)
+})
 
 const operator = { id: 4, login: 'operateur', nom: 'Opérateur de test', roles: ['OPERATEUR_SUIVI'] }
 const responsible = { id: 5, login: 'responsable', nom: 'Responsable de test', roles: ['RESPONSABLE_DONNEES'] }

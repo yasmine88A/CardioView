@@ -76,6 +76,9 @@ export function executionCommandError(error) {
   if (error.status === 403) return 'Accès refusé ou jeton de sécurité (CSRF) invalide. Vérifiez vos droits et votre session.'
   if (error.status === 409) return Object.hasOwn(conflicts, error.code)
     ? conflicts[error.code] : 'Le serveur a refusé la transition demandée.'
+  if (error.code === 'IOT_UNAVAILABLE') {
+    return 'Le simulateur IoT est indisponible. Vérifiez que le service est démarré et connecté.'
+  }
   if (error.code === 'REPLAY_UNAVAILABLE' || error.code === 'SIMULATION_UNAVAILABLE') {
     return 'Le planificateur de cette exécution est indisponible.'
   }

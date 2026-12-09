@@ -24,6 +24,13 @@ class BootstrapTest {
     }
 
     @Test
+    void unconfiguredSimulatorDoesNotReportAnIotLink() throws Exception {
+        mvc.perform(get("/actuator/health/iot"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UNKNOWN"));
+    }
+
+    @Test
     void commandRoutesAreClosed() throws Exception {
         mvc.perform(get("/simulations")).andExpect(status().isUnauthorized());
     }

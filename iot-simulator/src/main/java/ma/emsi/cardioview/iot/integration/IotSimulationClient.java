@@ -5,6 +5,8 @@ import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.actuate.health.Health;
+import org.springframework.boot.actuate.health.HealthIndicator;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -19,7 +21,7 @@ import java.util.concurrent.TimeUnit;
 
 @Component
 @EnableScheduling
-class IotSimulationClient {
+class IotSimulationClient implements HealthIndicator {
     private static final Logger log = LoggerFactory.getLogger(IotSimulationClient.class);
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(3);
     private static final Set<String> LOOPBACK = Set.of("localhost", "127.0.0.1", "[::1]");
@@ -51,9 +53,21 @@ class IotSimulationClient {
         return endpoint;
     }
 
+    @Override
+    public synchronized Health health() {
+        if (token.isEmpty()) {
+            return Health.unknown().build();
+        }
+        return connected() ? Health.up().build() : Health.down().build();
+    }
+
+    private boolean connected() {
+        return socket != null && !socket.isInputClosed() && !socket.isOutputClosed();
+    }
+
     @Scheduled(fixedDelay = 2_000)
     synchronized void connect() {
-        if (token.isEmpty() || (socket != null && !socket.isInputClosed() && !socket.isOutputClosed())) {
+        if (token.isEmpty() || connected()) {
             return;
         }
         if (socket != null) {
