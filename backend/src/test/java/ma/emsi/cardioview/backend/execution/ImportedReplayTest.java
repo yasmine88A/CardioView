@@ -49,9 +49,9 @@ class ImportedReplayTest {
 
         assertThat(timeline.nextOffsetNanos()).isEqualTo(125_000_000L);
         verify(measures, never()).findFirstBySeanceIdAndElapsedSecondsGreaterThanOrderByElapsedSecondsAsc(7L, new BigDecimal("51.375"));
-        assertThat(timeline.advance()).isEqualTo(new ExecutionTimeline.Step(true, false));
+        assertThat(timeline.advance()).isEqualTo(new ExecutionTimeline.Step(new ExecutionTimeline.Point(0, new BigDecimal("51.375"), new BigDecimal("77.5")), false));
         assertThat(timeline.nextOffsetNanos()).isEqualTo(750_000_000L);
-        assertThat(timeline.advance()).isEqualTo(new ExecutionTimeline.Step(true, true));
+        assertThat(timeline.advance()).isEqualTo(new ExecutionTimeline.Step(new ExecutionTimeline.Point(0, new BigDecimal("52.00"), new BigDecimal("77.5")), true));
     }
 
     @Test
@@ -64,6 +64,7 @@ class ImportedReplayTest {
     private static Mesure point(long id, String time) {
         var row = mock(Mesure.class);
         when(row.getId()).thenReturn(id);
+        when(row.getBpm()).thenReturn(new BigDecimal("77.5"));
         when(row.getElapsedSeconds()).thenReturn(new BigDecimal(time));
         return row;
     }

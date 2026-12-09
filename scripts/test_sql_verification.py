@@ -56,7 +56,7 @@ def protected_snapshot():
 
 def run(include_rest, include_pilotage):
     include_rest = include_rest or include_pilotage
-    task = "C3-12" if include_pilotage else ("C3-21" if include_rest else "C3-20")
+    task = "C3-11/C3-12/C3-23" if include_pilotage else ("C3-21" if include_rest else "C3-20")
     print(task + " evidence: " + str(OUTPUT), flush=True)
     before = None
     if not include_pilotage:
@@ -114,7 +114,7 @@ def run(include_rest, include_pilotage):
         if include_rest:
             databases.append("cardioview_test_c3_21")
         if include_pilotage:
-            databases.append("cardioview_test_c3_11")
+            databases.extend(["cardioview_test_c3_11", "cardioview_test_c3_23"])
         for database in databases:
             checked(["docker", "exec", container, "psql", "-X", "-U", "cardioview", "-d", "postgres",
                      "-v", "ON_ERROR_STOP=1", "-c", "CREATE DATABASE " + database])
@@ -129,7 +129,7 @@ def run(include_rest, include_pilotage):
         if include_rest:
             maven.append("-Dcardioview.c321.integration=true")
         if include_pilotage:
-            maven.extend(["-Dcardioview.c311.integration=true",
+            maven.extend(["-Dcardioview.c311.integration=true", "-Dcardioview.c323.integration=true",
                           "-Dlogging.level.org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration=ERROR"])
         sample = ROOT / "data/physionet/bidmc/1.0.0/bidmc_csv/bidmc_01_Numerics.csv"
         if sample.exists():
@@ -144,8 +144,9 @@ def run(include_rest, include_pilotage):
             if path.stat().st_mtime_ns <= started_at:
                 continue
             report = ET.parse(path).getroot()
-            if not include_pilotage and report.get("name", "").endswith(".ExecutionPilotageApiIntegrationTest"):
-                continue  # Suite C3-11 opt-in, hors des totaux historiques.
+            if not include_pilotage and report.get("name", "").endswith(
+                    (".ExecutionPilotageApiIntegrationTest", ".SuiviSecurityIntegrationTest")):
+                continue  # Suites opt-in, hors des totaux historiques.
             if not include_rest and report.get("name", "").endswith(".PreparationApiIntegrationTest"):
                 continue  # Suite REST opt-in, hors des totaux C3-20.
             counts = {key: int(report.get(key, "0")) for key in totals}
@@ -189,8 +190,8 @@ def run(include_rest, include_pilotage):
         if include_pilotage:
             summary["iot"] = iot_totals
             summary["functionalChecksNotExecuted"] = [
-                {"check": "WEBSOCKET_STREAMING", "step": "C3-22",
-                 "reason": "Cadenced replay persists its cursor and exposes the latest committed point over REST"}]
+                {"check": "WEBSOCKET_IOT_INGRESS", "step": "C3-22", "reason": "IoT ingress is not implemented"},
+                {"check": "REACT_WEBSOCKET_CLIENT", "step": "C3-24", "reason": "React uses the REST controls"}]
             summary["protectedDatabases"] = {str(port): {"contacted": False} for port in (55432, 55434, 55439, 55441)}
     finally:
         if created:
@@ -225,7 +226,7 @@ if __name__ == "__main__":
         parser = argparse.ArgumentParser()
         parser.add_argument("--rest", action="store_true", help="Include the C3-21 REST integration suite")
         parser.add_argument("--pilotage", action="store_true",
-                            help="Run C3-11, C3-12 and regressions without contacting any protected database")
+                            help="Run C3-11, C3-12, C3-23 and regressions without contacting any protected database")
         arguments = parser.parse_args()
         run(arguments.rest, arguments.pilotage)
     except Exception as error:

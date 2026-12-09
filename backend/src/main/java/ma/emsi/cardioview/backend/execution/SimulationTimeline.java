@@ -4,6 +4,7 @@ import ma.emsi.cardioview.backend.domain.ConfigurationSimulation;
 import ma.emsi.cardioview.simulation.BpmSequence;
 import ma.emsi.cardioview.simulation.SimulationParameters;
 
+import java.math.BigDecimal;
 import java.util.concurrent.TimeUnit;
 
 final class SimulationTimeline implements ExecutionTimeline {
@@ -23,6 +24,8 @@ final class SimulationTimeline implements ExecutionTimeline {
     @Override
     public Step advance() {
         var step = sequence.advance();
-        return new Step(step.point() != null, step.finished());
+        var point = step.point();
+        return new Step(point == null ? null : new Point(point.index(), BigDecimal.valueOf(point.elapsedSeconds()),
+                point.bpm()), step.finished());
     }
 }

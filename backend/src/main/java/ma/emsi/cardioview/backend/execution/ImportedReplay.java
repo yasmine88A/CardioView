@@ -78,8 +78,9 @@ class ImportedReplay {
 
         @Override
         public Step advance() {
-            next = after(sessionId, next.elapsedSeconds()).orElse(null);
-            return new Step(true, next == null);
+            var current = next;
+            next = after(sessionId, current.elapsedSeconds()).orElse(null);
+            return new Step(new Point(current.indexMesure(), current.elapsedSeconds(), current.bpm()), next == null);
         }
     }
 }

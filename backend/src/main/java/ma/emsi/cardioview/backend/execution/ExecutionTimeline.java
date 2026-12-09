@@ -1,10 +1,14 @@
 package ma.emsi.cardioview.backend.execution;
 
+import java.math.BigDecimal;
+
 /** Échéances en temps actif, propres à une exécution. */
 interface ExecutionTimeline {
     long nextOffsetNanos();
 
     Step advance();
 
-    record Step(boolean emitted, boolean finished) { }
+    record Point(int index, BigDecimal elapsedSeconds, BigDecimal bpm) { }
+
+    record Step(Point point, boolean finished) { }
 }

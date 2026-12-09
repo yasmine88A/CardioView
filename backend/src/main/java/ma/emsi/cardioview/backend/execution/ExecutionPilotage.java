@@ -3,8 +3,10 @@ package ma.emsi.cardioview.backend.execution;
 import ma.emsi.cardioview.backend.domain.EtatExecution;
 import ma.emsi.cardioview.backend.domain.ExecutionSnapshot;
 import ma.emsi.cardioview.backend.domain.SourceType;
+import ma.emsi.cardioview.backend.suivi.SuiviPoint;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
@@ -22,13 +24,16 @@ class ExecutionPilotage {
     private final ExecutionService executions;
     private final ExecutionProgress progress;
     private final ExecutionScheduler scheduler;
+    private final ApplicationEventPublisher events;
     private final Map<Long, ActiveExecution> active = new ConcurrentHashMap<>();
     private final Object[] locks = new Object[32];
 
-    ExecutionPilotage(ExecutionService executions, ExecutionProgress progress, ExecutionScheduler scheduler) {
+    ExecutionPilotage(ExecutionService executions, ExecutionProgress progress, ExecutionScheduler scheduler,
+                      ApplicationEventPublisher events) {
         this.executions = executions;
         this.progress = progress;
         this.scheduler = scheduler;
+        this.events = events;
         Arrays.setAll(locks, index -> new Object());
     }
 
@@ -90,14 +95,23 @@ class ExecutionPilotage {
             }
             try {
                 var step = execution.timeline.advance();
-                int nextPosition = execution.state.positionCourante() + (step.emitted() ? 1 : 0);
+                var point = step.point();
+                int nextPosition = execution.state.positionCourante() + (point == null ? 0 : 1);
                 var start = execution.state.dateDebut();
                 var next = new ExecutionSnapshot(step.finished() ? EtatExecution.FINISHED : EtatExecution.RUNNING,
                         nextPosition, start, step.finished() ? endAtOrAfterStart(start, scheduler.utcNow()) : null);
-                if (!progress.replace(execution.id, execution.operatorId, execution.mode, execution.state, next) || step.finished()) {
+                if (!progress.replace(execution.id, execution.operatorId, execution.mode, execution.state, next)) {
+                    discard(execution);
+                    return;
+                }
+                execution.state = next;
+                if (point != null) {
+                    events.publishEvent(new SuiviPoint(execution.id, execution.operatorId, execution.mode, nextPosition,
+                            next.etat(), point.index(), point.elapsedSeconds(), point.bpm()));
+                }
+                if (step.finished()) {
                     discard(execution);
                 } else {
-                    execution.state = next;
                     arm(execution);
                 }
             } catch (RuntimeException failure) {
