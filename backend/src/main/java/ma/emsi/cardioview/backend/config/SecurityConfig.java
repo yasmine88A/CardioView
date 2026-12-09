@@ -38,7 +38,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/seances/{id}/bilan-import").hasAnyRole(RESPONSABLE_DONNEES, OPERATEUR_SUIVI)
                         .requestMatchers(HttpMethod.GET, "/seances").hasRole(OPERATEUR_SUIVI)
                         .requestMatchers(HttpMethod.POST, "/simulations", "/seances/{id}/executions").hasRole(OPERATEUR_SUIVI)
-                        .requestMatchers(HttpMethod.GET, "/executions/{id}").hasRole(OPERATEUR_SUIVI)
+                        .requestMatchers(HttpMethod.GET, "/executions/{id}", "/ws/suivi").hasRole(OPERATEUR_SUIVI)
                         .requestMatchers(HttpMethod.POST, "/executions/{id}/demarrer", "/executions/{id}/pause",
                                 "/executions/{id}/reprendre", "/executions/{id}/arreter").hasRole(OPERATEUR_SUIVI)
                         .anyRequest().denyAll())

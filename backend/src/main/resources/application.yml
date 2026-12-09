@@ -51,4 +51,6 @@ management:
       probes:
         enabled: true
 cardioview:
+  suivi:
+    allowed-origins: ${CARDIOVIEW_SUIVI_ALLOWED_ORIGINS:}
   analysis-base-url: ${ANALYSIS_BASE_URL:http://localhost:8000}
