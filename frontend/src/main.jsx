@@ -8,6 +8,7 @@ import './styles/import.css'
 import './styles/auth.css'
 import './styles/seances.css'
 import './styles/executions.css'
+import './styles/history.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

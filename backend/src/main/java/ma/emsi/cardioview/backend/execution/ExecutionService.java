@@ -70,13 +70,16 @@ public class ExecutionService {
     }
 
     @Transactional(readOnly = true)
-    public ExecutionPage list(SourceType source, int page, int size) {
+    public ExecutionPage list(SourceType source, Long seanceId, int page, int size) {
         var operator = currentOperator(false);
         if (page < 0 || size < 1 || size > 100) {
             throw new IllegalArgumentException("Pagination invalide.");
         }
+        if (seanceId != null && seanceId <= 0) {
+            throw new IllegalArgumentException("Identifiant de séance invalide.");
+        }
         var rows = executions.listOwned(operator.getId(), source == null ? null : source.name(),
-                size + 1, (long) page * size);
+                seanceId, size + 1, (long) page * size);
         var content = rows.stream().limit(size).map(row -> new ExecutionItem(
                 row.getId(), row.getSeanceId(), row.getNomFichier(), SourceType.valueOf(row.getSource()),
                 EtatExecution.valueOf(row.getEtat()), row.getPositionCourante(),

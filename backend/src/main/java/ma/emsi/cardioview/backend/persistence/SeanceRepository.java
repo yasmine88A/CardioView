@@ -1,6 +1,7 @@
 package ma.emsi.cardioview.backend.persistence;
 
 import ma.emsi.cardioview.backend.domain.Seance;
+import ma.emsi.cardioview.backend.domain.SourceType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -35,6 +36,14 @@ public interface SeanceRepository extends JpaRepository<Seance, Long> {
         String getNomFichier();
         Long getNbMesures();
         BigDecimal getDureeSecondes();
+    }
+
+    @Query("select s.source as source, s.nomFichier as nomFichier from Seance s where s.id = :id")
+    Optional<HistorySession> historySession(@Param("id") long id);
+
+    interface HistorySession {
+        SourceType getSource();
+        String getNomFichier();
     }
 
     boolean existsByIdAndCreateurId(Long id, Long createurId);

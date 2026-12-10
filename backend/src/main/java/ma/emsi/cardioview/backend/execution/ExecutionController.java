@@ -24,9 +24,10 @@ public class ExecutionController {
     @GetMapping
     public ResponseEntity<ExecutionService.ExecutionPage> list(
             @RequestParam(required = false) SourceType source,
+            @RequestParam(required = false) Long seanceId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(executions.list(source, page, size));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(executions.list(source, seanceId, page, size));
     }
 
     @GetMapping("/{id}")

@@ -17,11 +17,12 @@ public interface ExecutionRepository extends JpaRepository<Execution, Long> {
             FROM cardioview.execution e
             JOIN cardioview.seance s ON s.id = e.seance_id
             WHERE e.operateur_id = :owner AND s.createur_id = :owner AND e.mode = COALESCE(:source, e.mode)
+                AND e.seance_id = COALESCE(:seanceId, e.seance_id)
             ORDER BY e.id DESC
             LIMIT :limit OFFSET :offset
             """, nativeQuery = true)
     List<ListRow> listOwned(@Param("owner") Long owner, @Param("source") String source,
-                            @Param("limit") int limit, @Param("offset") long offset);
+                            @Param("seanceId") Long seanceId, @Param("limit") int limit, @Param("offset") long offset);
 
     interface ListRow {
         Long getId();

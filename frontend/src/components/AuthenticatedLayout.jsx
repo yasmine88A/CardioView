@@ -14,6 +14,7 @@ export default function AuthenticatedLayout() {
       <NavLink className={({ isActive }) => isActive ? 'nav-current' : 'nav-link'} to="/importation">Importation</NavLink>
       {canAccessPage(user, '/seances') && <NavLink className={({ isActive }) => isActive ? 'nav-current' : 'nav-link'} to="/seances">Séances</NavLink>}
       {canAccessPage(user, '/suivi') && <NavLink className={({ isActive }) => isActive ? 'nav-current' : 'nav-link'} to="/suivi">Suivi</NavLink>}
+      {canAccessPage(user, '/historique') && <NavLink className={({ isActive }) => isActive ? 'nav-current' : 'nav-link'} to="/historique">Historique</NavLink>}
       <NavLink className={({ isActive }) => isActive ? 'nav-current' : 'nav-link'} to="/preparation">Préparation</NavLink>
       <div className="sidebar-note"><strong>Yasmine & Fadwa</strong><span>EMSI Casablanca Centre</span><span>2026–2027</span></div>
     </aside>

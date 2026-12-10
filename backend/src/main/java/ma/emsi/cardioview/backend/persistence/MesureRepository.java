@@ -11,6 +11,43 @@ import java.util.List;
 import java.util.Optional;
 
 public interface MesureRepository extends JpaRepository<Mesure, Long> {
+    String HISTORY_SCOPE = """
+            FROM cardioview.mesure
+            WHERE seance_id = :seanceId AND execution_id IS NOT DISTINCT FROM CAST(:executionId AS bigint)
+            """;
+    String HISTORY_PERIOD = " AND elapsed_seconds BETWEEN :start AND :end ";
+
+    @Query(value = "SELECT max(elapsed_seconds) " + HISTORY_SCOPE, nativeQuery = true)
+    Optional<BigDecimal> historyDuration(@Param("seanceId") long seanceId, @Param("executionId") Long executionId);
+
+    @Query(value = "SELECT count(*) " + HISTORY_SCOPE + HISTORY_PERIOD, nativeQuery = true)
+    long historyCount(@Param("seanceId") long seanceId, @Param("executionId") Long executionId,
+                      @Param("start") BigDecimal start, @Param("end") BigDecimal end);
+
+    @Query(value = "SELECT * " + HISTORY_SCOPE + HISTORY_PERIOD
+            + " ORDER BY elapsed_seconds LIMIT :limit OFFSET :offset", nativeQuery = true)
+    List<Mesure> historyRows(@Param("seanceId") long seanceId, @Param("executionId") Long executionId,
+                            @Param("start") BigDecimal start, @Param("end") BigDecimal end,
+                            @Param("limit") int limit, @Param("offset") long offset);
+
+    @Query(value = """
+            WITH ordered AS (
+                SELECT elapsed_seconds AS "elapsedSeconds", bpm,
+                    row_number() OVER (ORDER BY elapsed_seconds) AS rn, count(*) OVER () AS total
+            """ + HISTORY_SCOPE + HISTORY_PERIOD + """
+            )
+            SELECT "elapsedSeconds", bpm FROM ordered
+            WHERE total <= 500 OR rn = total OR mod(rn - 1, (total + 498) / 499) = 0
+            ORDER BY rn
+            """, nativeQuery = true)
+    List<HistoryPoint> historyChart(@Param("seanceId") long seanceId, @Param("executionId") Long executionId,
+                                    @Param("start") BigDecimal start, @Param("end") BigDecimal end);
+
+    interface HistoryPoint {
+        BigDecimal getElapsedSeconds();
+        BigDecimal getBpm();
+    }
+
     List<Mesure> findBySeanceIdOrderByIndexMesure(Long seanceId);
     long countBySeanceId(Long seanceId);
 

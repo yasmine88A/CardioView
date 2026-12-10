@@ -47,14 +47,16 @@ function validateExecution(result, id, ownerId) {
   return result
 }
 
-export async function listExecutions(client, { source, page, size, signal }) {
+export async function listExecutions(client, { source, seanceId, page, size, signal }) {
   const params = new URLSearchParams({ page, size })
   if (source) params.set('source', source)
+  if (seanceId !== undefined) params.set('seanceId', seanceId)
   const result = await client.request('/executions?' + params, { signal })
   if (!Array.isArray(result?.content) || result.page !== page || result.size !== size
     || typeof result.hasNext !== 'boolean' || result.content.length > size
     || (result.hasNext && result.content.length !== size)
     || !result.content.every((row, i, rows) => row && positiveId(row.id) && positiveId(row.seanceId)
+      && (seanceId === undefined || row.seanceId === seanceId)
       && (i === 0 || rows[i - 1].id > row.id)
       && Object.hasOwn(SOURCE_LABELS, row.source) && (!source || source === row.source)
       && Object.hasOwn(EXECUTION_STATE_LABELS, row.etat) && index(row.positionCourante)

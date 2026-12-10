@@ -19,7 +19,7 @@ export function canAccessPage(user, path) {
 
 export function safeReturnTo(path) {
   if (typeof path === 'string' && /^\/suivi(?:\/[1-9]\d{0,15})?$/.test(path)) return path
-  return ['/', '/preparation', '/importation', '/seances', '/simulations/nouvelle'].includes(path) ? path : '/importation'
+  return ['/', '/preparation', '/importation', '/seances', '/simulations/nouvelle', '/historique'].includes(path) ? path : '/importation'
 }
 
 export function errorMessage(error, context = 'request') {

@@ -553,6 +553,88 @@ class ExecutionPilotageApiIntegrationTest {
         return mvc.perform(request);
     }
 
+    @Test
+    void historyFiltersOriginalCsvWithOnePeriodForTableChartAndTotals() throws Exception {
+        Client owner = client(OPERATEUR_SUIVI);
+        var csv = new StringBuilder("Time [s],HR\n");
+        for (int i = 0; i < 520; i++) csv.append(i).append(",78.125\n");
+        var imported = prepareReplay(owner, csv.toString());
+        var before = originalRows(imported.session());
+
+        history(owner, imported.session(), null, "1", "518", 0, 2).andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.source").value("IMPORTED"))
+                .andExpect(jsonPath("$.nomFichier").value("c312.csv"))
+                .andExpect(jsonPath("$.dureeSecondes").value(519))
+                .andExpect(jsonPath("$.disponibles").value(518))
+                .andExpect(jsonPath("$.manquantes").doesNotExist())
+                .andExpect(jsonPath("$.hasNext").value(true))
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].elapsedSeconds").value(1))
+                .andExpect(jsonPath("$.content[0].csvLineNumber").value(3))
+                .andExpect(jsonPath("$.content[0].bpm").value(78.125))
+                .andExpect(jsonPath("$.content[0].qualite").value("VALIDATED"))
+                .andExpect(jsonPath("$.courbe[0].elapsedSeconds").value(1))
+                .andExpect(jsonPath("$.courbe[-1].elapsedSeconds").value(518));
+        history(owner, imported.session(), null, "1", "518", 1, 2).andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].elapsedSeconds").value(3))
+                .andExpect(jsonPath("$.disponibles").value(518));
+        history(owner, imported.session(), null, "1.1", "1.9", 0, 20).andExpect(status().isOk())
+                .andExpect(jsonPath("$.disponibles").value(0))
+                .andExpect(jsonPath("$.courbe").isEmpty());
+        history(owner, imported.session(), imported.id(), "0", "1", 0, 20).andExpect(status().isBadRequest());
+        history(owner, imported.session(), null, "3", "2", 0, 20).andExpect(status().isBadRequest());
+        history(owner, imported.session(), null, "0", "520", 0, 20).andExpect(status().isBadRequest());
+        history(client(OPERATEUR_SUIVI), imported.session(), null, "0", "1", 0, 20).andExpect(status().isForbidden());
+        history(client(RESPONSABLE_DONNEES), imported.session(), null, "0", "1", 0, 20).andExpect(status().isForbidden());
+        mvc.perform(get("/seances/{id}/historique", imported.session())).andExpect(status().isUnauthorized());
+        assertThat(originalRows(imported.session())).isEqualTo(before);
+        assertThat(time.liveTasks()).isZero();
+    }
+
+    @Test
+    void historyScopesSimulatedPointsToTheRequestedExecutionAndCountsReachedSlots() throws Exception {
+        Client owner = client(OPERATEUR_SUIVI);
+        long first = prepare(owner, 6, 2);
+        long second = prepare(owner, 6, 3);
+        long session = jdbc.queryForObject("SELECT seance_id FROM cardioview.execution WHERE id=?", Long.class, first);
+        long other = jdbc.queryForObject("SELECT seance_id FROM cardioview.execution WHERE id=?", Long.class, second);
+        history(owner, session, second, "0", "3", 0, 20).andExpect(status().isForbidden());
+        jdbc.update("UPDATE cardioview.execution SET seance_id=? WHERE id=?", session, second);
+        command(owner, first, "demarrer").andExpect(status().isOk());
+        time.advanceTo(Duration.ofSeconds(2));
+        command(owner, first, "arreter").andExpect(status().isOk());
+        command(owner, second, "demarrer").andExpect(status().isOk());
+        time.advanceTo(Duration.ofSeconds(8));
+        jdbc.update("DELETE FROM cardioview.mesure WHERE execution_id=? AND elapsed_seconds=3", second);
+        var before = jdbc.queryForList("SELECT * FROM cardioview.mesure WHERE seance_id=? ORDER BY id", session);
+
+        history(owner, session, first, "0", "6", 0, 20).andExpect(status().isOk())
+                .andExpect(jsonPath("$.disponibles").value(1))
+                .andExpect(jsonPath("$.manquantes").value(0))
+                .andExpect(jsonPath("$.content[0].elapsedSeconds").value(2));
+        history(owner, session, second, "3", "6", 0, 20).andExpect(status().isOk())
+                .andExpect(jsonPath("$.disponibles").value(1))
+                .andExpect(jsonPath("$.manquantes").value(1))
+                .andExpect(jsonPath("$.content[0].elapsedSeconds").value(6))
+                .andExpect(jsonPath("$.content[0].csvLineNumber").doesNotExist())
+                .andExpect(jsonPath("$.courbe[0].elapsedSeconds").value(6));
+        history(owner, session, null, "0", "6", 0, 20).andExpect(status().isBadRequest());
+        history(owner, other, second, "0", "6", 0, 20).andExpect(status().isForbidden());
+        mvc.perform(get("/executions").session(owner.token().session())
+                .param("source", "SIMULATED").param("seanceId", String.valueOf(session)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.content.length()").value(2));
+        assertThat(jdbc.queryForList("SELECT * FROM cardioview.mesure WHERE seance_id=? ORDER BY id", session)).isEqualTo(before);
+    }
+
+    private ResultActions history(Client owner, long id, Long execution, String from, String to, int page, int size)
+            throws Exception {
+        var request = get("/seances/{id}/historique", id).session(owner.token().session())
+                .param("debut", from).param("fin", to).param("page", String.valueOf(page)).param("size", String.valueOf(size));
+        if (execution != null) request.param("executionId", String.valueOf(execution));
+        return mvc.perform(request);
+    }
+
     private ResultActions measurementPage(Client owner, long id, int afterPosition, int limit) throws Exception {
         return mvc.perform(get("/executions/{id}/mesures", id).session(owner.token().session())
                 .param("afterPosition", String.valueOf(afterPosition)).param("limit", String.valueOf(limit)));
