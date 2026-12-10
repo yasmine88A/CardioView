@@ -13,7 +13,7 @@ function Assert-JsonHealth {
 $null = Assert-JsonHealth 'Backend et PostgreSQL' 'http://127.0.0.1:8080/actuator/health'
 $null = Assert-JsonHealth 'IoT indépendant' 'http://127.0.0.1:8081/actuator/health'
 $analysis = Assert-JsonHealth 'FastAPI' 'http://127.0.0.1:8000/health'
-if ($analysis.modelsReady -ne $false) { throw 'Le socle Python ne doit pas annoncer de modèle prêt.' }
+if ($analysis.modelsReady -isnot [bool]) { throw 'La disponibilité des modèles FastAPI doit être un booléen.' }
 $null = Assert-JsonHealth 'Proxy React vers backend' 'http://127.0.0.1:5173/api/actuator/health'
 $page = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:5173' -TimeoutSec 10
 if ($page.StatusCode -ne 200 -or $page.Content -notmatch 'CardioView') {

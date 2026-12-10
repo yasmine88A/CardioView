@@ -1,2 +1,8 @@
+-c training/requirements-arima.lock
+-c training/requirements-xgboost.lock
 fastapi==0.136.1
 uvicorn==0.47.0
+numpy
+scikit-learn
+statsmodels
+xgboost

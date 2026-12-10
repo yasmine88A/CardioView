@@ -392,7 +392,7 @@ java -jar backend/target/backend-0.1.0-SNAPSHOT.jar
 mvn -pl iot-simulator -am package -DskipTests
 java -jar iot-simulator/target/iot-simulator-0.1.0-SNAPSHOT.jar
 
-# Terminal 3 : service Python, aucun modèle chargé
+# Terminal 3 : service Python d'analyse expérimentale
 analysis-service/.venv/Scripts/python.exe -m uvicorn app.main:app --app-dir analysis-service --host 127.0.0.1 --port 8000
 
 # Terminal 4 : interface
@@ -404,7 +404,7 @@ npm --prefix frontend run dev
 | <http://127.0.0.1:5173> | Interface et contrôle réel du point de santé backend |
 | <http://127.0.0.1:8080/actuator/health> | Santé backend, avec PostgreSQL en profil dev |
 | <http://127.0.0.1:8081/actuator/health> | Santé du service IoT indépendant |
-| <http://127.0.0.1:8000/health> | Santé FastAPI ; `modelsReady=false` |
+| <http://127.0.0.1:8000/health> | Santé FastAPI et disponibilité par modèle ([C4-15](analysis-service/README.md)) |
 | <http://127.0.0.1:8000/docs> | Documentation technique FastAPI |
 
 Le proxy Vite transmet `/api/*` vers Spring Boot en retirant `/api`. Il évite une
