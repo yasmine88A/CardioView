@@ -1,0 +1,7 @@
+# Offline XGBoost experiment, validated with CPython 3.14.2 on Windows x64.
+joblib==1.5.3
+numpy==2.5.5
+scikit-learn==1.8.0
+scipy==1.18.1
+threadpoolctl==3.6.0
+xgboost==3.2.0

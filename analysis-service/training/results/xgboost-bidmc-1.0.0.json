@@ -1,0 +1,406 @@
+{
+  "code": {
+    "bidmc.py": "e260458f95476094e1eb74bfe51c3aa030fa0cb089be13792c75401a9fe1275f",
+    "evaluate_xgboost.py": "ec0cb717d99f8cc5ab69b3165007d53aab2a4e3fa96fd16ce252f991304c3e5c",
+    "series.py": "c9c88983910ebd45762103cdcc0e0995531ca294ae597955134651e5d3b768a7",
+    "trends.py": "831046d0872ed9b791293c3644898a88f272a599ea34a593a30837bb78bd382a"
+  },
+  "confusion_matrix_order": [
+    "BAISSE",
+    "STABLE",
+    "HAUSSE"
+  ],
+  "environment": {
+    "packages": {
+      "joblib": "1.5.3",
+      "numpy": "2.5.5",
+      "scikit-learn": "1.8.0",
+      "scipy": "1.18.1",
+      "threadpoolctl": "3.6.0",
+      "xgboost": "3.2.0"
+    },
+    "platform": "Windows AMD64",
+    "python": "3.14.2"
+  },
+  "model": {
+    "class_codes": {
+      "BAISSE": 0,
+      "HAUSSE": 2,
+      "STABLE": 1
+    },
+    "classifier": "XGBClassifier",
+    "definition": {
+      "fall_threshold_bpm": 2.0,
+      "horizon_seconds": 10,
+      "rise_threshold_bpm": 2.0
+    },
+    "feature_order": [
+      "hr_lag_0s",
+      "hr_lag_1s",
+      "hr_lag_2s",
+      "hr_lag_5s",
+      "hr_lag_10s",
+      "hr_lag_20s",
+      "hr_lag_40s",
+      "mean_60",
+      "std_60",
+      "variation_60",
+      "variation_5s",
+      "slope_60_bpm_per_s"
+    ],
+    "history_samples": 60,
+    "model_sha256": "c3eb9d6482969da1839d04e4bd48ec686e50a4ea56ba6f3748a3a8555f8a3071",
+    "parameters": {
+      "colsample_bytree": 1.0,
+      "device": "cpu",
+      "eval_metric": "mlogloss",
+      "learning_rate": 0.05,
+      "max_depth": 4,
+      "min_child_weight": 5,
+      "n_estimators": 160,
+      "n_jobs": 1,
+      "num_class": 3,
+      "objective": "multi:softprob",
+      "random_state": 42,
+      "reg_lambda": 1.0,
+      "subsample": 1.0,
+      "tree_method": "hist"
+    },
+    "training_weights": "inverse_train_frequency"
+  },
+  "partitions": {
+    "test": {
+      "actual_distribution": {
+        "BAISSE": 79,
+        "HAUSSE": 79,
+        "STABLE": 506
+      },
+      "examples_by_record": {
+        "bidmc_02": 83,
+        "bidmc_08": 83,
+        "bidmc_09": 83,
+        "bidmc_15": 83,
+        "bidmc_16": 83,
+        "bidmc_18": 83,
+        "bidmc_41": 83,
+        "bidmc_48": 83
+      },
+      "imputed_history_samples": 0,
+      "imputed_windows": 0,
+      "records": [
+        "bidmc_02",
+        "bidmc_08",
+        "bidmc_09",
+        "bidmc_15",
+        "bidmc_16",
+        "bidmc_18",
+        "bidmc_41",
+        "bidmc_48"
+      ],
+      "records_used": 8,
+      "windows": {
+        "eligible": 664,
+        "missing_target": 0,
+        "origins": 664,
+        "unusable_history": 0
+      }
+    },
+    "train": {
+      "actual_distribution": {
+        "BAISSE": 459,
+        "HAUSSE": 444,
+        "STABLE": 2154
+      },
+      "examples_by_record": {
+        "bidmc_01": 83,
+        "bidmc_04": 83,
+        "bidmc_05": 83,
+        "bidmc_10": 83,
+        "bidmc_11": 83,
+        "bidmc_12": 83,
+        "bidmc_13": 83,
+        "bidmc_14": 83,
+        "bidmc_17": 83,
+        "bidmc_19": 83,
+        "bidmc_20": 83,
+        "bidmc_21": 83,
+        "bidmc_22": 83,
+        "bidmc_23": 83,
+        "bidmc_24": 83,
+        "bidmc_25": 83,
+        "bidmc_26": 83,
+        "bidmc_27": 69,
+        "bidmc_29": 83,
+        "bidmc_30": 83,
+        "bidmc_31": 83,
+        "bidmc_32": 83,
+        "bidmc_33": 83,
+        "bidmc_34": 83,
+        "bidmc_36": 83,
+        "bidmc_37": 83,
+        "bidmc_39": 83,
+        "bidmc_40": 83,
+        "bidmc_42": 83,
+        "bidmc_43": 83,
+        "bidmc_45": 83,
+        "bidmc_46": 83,
+        "bidmc_47": 83,
+        "bidmc_49": 83,
+        "bidmc_50": 83,
+        "bidmc_52": 83,
+        "bidmc_53": 83
+      },
+      "imputed_history_samples": 0,
+      "imputed_windows": 0,
+      "records": [
+        "bidmc_01",
+        "bidmc_04",
+        "bidmc_05",
+        "bidmc_10",
+        "bidmc_11",
+        "bidmc_12",
+        "bidmc_13",
+        "bidmc_14",
+        "bidmc_17",
+        "bidmc_19",
+        "bidmc_20",
+        "bidmc_21",
+        "bidmc_22",
+        "bidmc_23",
+        "bidmc_24",
+        "bidmc_25",
+        "bidmc_26",
+        "bidmc_27",
+        "bidmc_29",
+        "bidmc_30",
+        "bidmc_31",
+        "bidmc_32",
+        "bidmc_33",
+        "bidmc_34",
+        "bidmc_36",
+        "bidmc_37",
+        "bidmc_39",
+        "bidmc_40",
+        "bidmc_42",
+        "bidmc_43",
+        "bidmc_45",
+        "bidmc_46",
+        "bidmc_47",
+        "bidmc_49",
+        "bidmc_50",
+        "bidmc_52",
+        "bidmc_53"
+      ],
+      "records_used": 37,
+      "windows": {
+        "eligible": 3057,
+        "missing_target": 1,
+        "origins": 3071,
+        "unusable_history": 13
+      }
+    },
+    "validation": {
+      "actual_distribution": {
+        "BAISSE": 87,
+        "HAUSSE": 97,
+        "STABLE": 480
+      },
+      "examples_by_record": {
+        "bidmc_03": 83,
+        "bidmc_06": 83,
+        "bidmc_07": 83,
+        "bidmc_28": 83,
+        "bidmc_35": 83,
+        "bidmc_38": 83,
+        "bidmc_44": 83,
+        "bidmc_51": 83
+      },
+      "imputed_history_samples": 0,
+      "imputed_windows": 0,
+      "records": [
+        "bidmc_03",
+        "bidmc_06",
+        "bidmc_07",
+        "bidmc_28",
+        "bidmc_35",
+        "bidmc_38",
+        "bidmc_44",
+        "bidmc_51"
+      ],
+      "records_used": 8,
+      "windows": {
+        "eligible": 664,
+        "missing_target": 0,
+        "origins": 664,
+        "unusable_history": 0
+      }
+    }
+  },
+  "protocol": {
+    "cadence_seconds": 1,
+    "max_forward_fill_seconds": 2,
+    "split_seed": 42,
+    "stride_seconds": 5,
+    "version": "bidmc-xgboost-v1"
+  },
+  "run_id": "dc10f1ab77b947151698fbf58ced90e524e9682f9e5d46120dc61d87ddb33ee2",
+  "source": {
+    "arima_reference_sha256": "8fe4742887a51d019958d56f6ac72c24797b697a2327b89e4688761e7030aa9d",
+    "dataset_url": "https://physionet.org/files/bidmc/1.0.0/",
+    "manifest_sha256": "e28756681318a18d9c682a68cdff65efcaccb3ece40cfccd380540b77a3fdd6d",
+    "release": "BIDMC 1.0.0"
+  },
+  "test": {
+    "majority_baseline": {
+      "accuracy": 0.7620481927710844,
+      "by_class": {
+        "BAISSE": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 79
+        },
+        "HAUSSE": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 79
+        },
+        "STABLE": {
+          "f1": 0.864957264957265,
+          "precision": 0.7620481927710844,
+          "recall": 1.0,
+          "support": 506
+        }
+      },
+      "confusion_matrix": [
+        [
+          0,
+          79,
+          0
+        ],
+        [
+          0,
+          506,
+          0
+        ],
+        [
+          0,
+          79,
+          0
+        ]
+      ],
+      "f1_macro": 0.2883190883190883,
+      "predicted_distribution": {
+        "BAISSE": 0,
+        "HAUSSE": 0,
+        "STABLE": 664
+      }
+    },
+    "majority_class": "STABLE",
+    "xgboost": {
+      "accuracy": 0.733433734939759,
+      "by_class": {
+        "BAISSE": {
+          "f1": 0.48514851485148514,
+          "precision": 0.3983739837398374,
+          "recall": 0.620253164556962,
+          "support": 79
+        },
+        "HAUSSE": {
+          "f1": 0.4069767441860465,
+          "precision": 0.3763440860215054,
+          "recall": 0.4430379746835443,
+          "support": 79
+        },
+        "STABLE": {
+          "f1": 0.8448637316561844,
+          "precision": 0.8995535714285714,
+          "recall": 0.7964426877470355,
+          "support": 506
+        }
+      },
+      "confusion_matrix": [
+        [
+          49,
+          20,
+          10
+        ],
+        [
+          55,
+          403,
+          48
+        ],
+        [
+          19,
+          25,
+          35
+        ]
+      ],
+      "f1_macro": 0.5789963302312388,
+      "predicted_distribution": {
+        "BAISSE": 123,
+        "HAUSSE": 93,
+        "STABLE": 448
+      }
+    }
+  },
+  "validation_candidates": [
+    {
+      "accuracy": 0.7319277108433735,
+      "balanced": false,
+      "f1_macro": 0.49414238007178324,
+      "max_depth": 2,
+      "n_estimators": 80
+    },
+    {
+      "accuracy": 0.6310240963855421,
+      "balanced": true,
+      "f1_macro": 0.5467302655536198,
+      "max_depth": 2,
+      "n_estimators": 80
+    },
+    {
+      "accuracy": 0.7424698795180723,
+      "balanced": false,
+      "f1_macro": 0.529837042366059,
+      "max_depth": 2,
+      "n_estimators": 160
+    },
+    {
+      "accuracy": 0.625,
+      "balanced": true,
+      "f1_macro": 0.539042763597599,
+      "max_depth": 2,
+      "n_estimators": 160
+    },
+    {
+      "accuracy": 0.7454819277108434,
+      "balanced": false,
+      "f1_macro": 0.5379620218172539,
+      "max_depth": 4,
+      "n_estimators": 80
+    },
+    {
+      "accuracy": 0.6310240963855421,
+      "balanced": true,
+      "f1_macro": 0.5438933584866477,
+      "max_depth": 4,
+      "n_estimators": 80
+    },
+    {
+      "accuracy": 0.7454819277108434,
+      "balanced": false,
+      "f1_macro": 0.5505138649249086,
+      "max_depth": 4,
+      "n_estimators": 160
+    },
+    {
+      "accuracy": 0.641566265060241,
+      "balanced": true,
+      "f1_macro": 0.5551100232117859,
+      "max_depth": 4,
+      "n_estimators": 160
+    }
+  ]
+}
