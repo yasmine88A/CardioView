@@ -32,7 +32,7 @@ function page(etat, positionCourante, {
   return { executionId: id, source, etat, positionCourante, nextPosition, points }
 }
 
-function mount(path = '/suivi/9', { profile = operator, read = () => reply(view()), write, csrf, history } = {}) {
+function mount(path = '/suivi/9', { profile = operator, read = () => reply(view()), write, csrf, history, list } = {}) {
   let account = profile
   let lastView
   const fetchImpl = vi.fn((path, options) => {
@@ -40,6 +40,10 @@ function mount(path = '/suivi/9', { profile = operator, read = () => reply(view(
     if (path === '/api/auth/csrf') return csrf ? csrf() : reply({ headerName: 'X-CSRF-TOKEN', token: 'jeton-test' })
     if (path === '/api/auth/login') return reply(account = operator)
     if (path === '/api/seances?page=0&size=20') return reply({ content: [], page: 0, size: 20, hasNext: false })
+    if (path.startsWith('/api/executions?')) {
+      if (list) return list(new URLSearchParams(path.split('?')[1]), options)
+      return reply({ content: [], page: 0, size: 20, hasNext: false })
+    }
     if (/^\/api\/executions\/\d+$/.test(path)) return Promise.resolve(read(path, options)).then(async response => {
       if (response.ok) lastView = await response.clone().json()
       return response
@@ -99,6 +103,63 @@ test('ouvre une exécution existante par son numéro et refuse un identifiant in
   expect(await screen.findByRole('heading', { name: 'Suivi de l’exécution nº 12' })).toBeTruthy()
   expect(await screen.findByText('Préparée')).toBeTruthy()
   expect(callsFor(network, '/api/executions/12')).toHaveLength(1)
+})
+
+test('liste les deux sources, filtre, pagine et ouvre une exécution en lecture seule', async () => {
+  const item = (id, source = 'SIMULATED') => ({
+    id, seanceId: id + 20, source, etat: source === 'SIMULATED' ? 'PREPARED' : 'STOPPED',
+    positionCourante: source === 'SIMULATED' ? 0 : 7,
+    nomFichier: source === 'IMPORTED' ? 'session.csv' : null, dateCreationSeance: '2026-12-09T21:00:00Z',
+  })
+  const simulated = item(21)
+  const imported = item(20, 'IMPORTED')
+  const network = mount('/suivi', {
+    read: () => reply(view('STOPPED', { id: 20, position: 7 })),
+    list: params => {
+      const page = Number(params.get('page'))
+      const source = params.get('source')
+      const content = source ? [source === 'SIMULATED' ? simulated : imported]
+        : page ? [item(1)] : [simulated, imported, ...Array.from({ length: 18 }, (_, i) => item(19 - i))]
+      return reply({ content, page, size: 20, hasNext: !source && page === 0 })
+    },
+  })
+  const table = await screen.findByRole('table', { name: 'Exécutions de l’opérateur' })
+  const rows = within(table).getAllByRole('row')
+  expect(within(rows[1]).getByRole('rowheader').textContent).toBe('nº 21')
+  expect(within(rows[2]).getByText('session.csv')).toBeTruthy()
+  expect(within(rows[2]).getByText('nº 40')).toBeTruthy()
+  expect(within(rows[2]).getByText('7')).toBeTruthy()
+  expect(within(rows[2]).getByText('Arrêtée')).toBeTruthy()
+  fireEvent.click(action('Suivante'))
+  expect(await screen.findByText('Page 2')).toBeTruthy()
+  expect(action('Suivante').disabled).toBe(true)
+  fireEvent.change(screen.getByLabelText('Source des exécutions'), { target: { value: 'SIMULATED' } })
+  expect(await screen.findByText('Page 1')).toBeTruthy()
+  expect(screen.queryByText('session.csv')).toBeNull()
+  fireEvent.change(screen.getByLabelText('Source des exécutions'), { target: { value: 'IMPORTED' } })
+  expect(await screen.findByText('session.csv')).toBeTruthy()
+  expect(screen.queryByText('Simulée')).toBeNull()
+  fireEvent.click(screen.getByRole('link', { name: 'Ouvrir le suivi de l’exécution nº 20' }))
+  expect(await screen.findByRole('heading', { name: 'Suivi de l’exécution nº 20' })).toBeTruthy()
+  expect(await screen.findByText('Exécution arrêtée.')).toBeTruthy()
+  expect(action('Démarrer').disabled).toBe(true)
+  expect(callsFor(network, '/api/executions?page=1&size=20')).toHaveLength(1)
+  expect(callsFor(network, '/api/executions?page=0&size=20&source=IMPORTED')).toHaveLength(1)
+  expect(network.mock.calls.every(([, options]) => options.method === 'GET')).toBe(true)
+})
+
+test('affiche le refus de consultation et permet de relancer la liste', async () => {
+  let first = true
+  mount('/suivi', { list: () => {
+    if (first) {
+      first = false
+      return reply({ code: 'ACCESS_DENIED' }, 403)
+    }
+    return reply({ content: [], page: 0, size: 20, hasNext: false })
+  } })
+  expect((await screen.findByRole('alert')).textContent).toMatch(/pas accès à la liste/)
+  fireEvent.click(action('Réessayer la liste'))
+  expect(await screen.findByText('Aucune exécution sur cette page.')).toBeTruthy()
 })
 
 test('pilote les quatre commandes selon l’état et consulte le point après les POST', async () => {

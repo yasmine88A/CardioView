@@ -229,7 +229,8 @@ class AuthenticationIntegrationTest {
         var session = login("acteur");
         mvc.perform(get("/auth/logout").session(session)).andExpect(status().isForbidden());
         assertThat(session.isInvalid()).isFalse();
-        for (String path : new String[]{"/login", "/auth/login", "/actuator/env", "/executions", "/ws/suivi"})
+        mvc.perform(get("/executions").session(session)).andExpect(status().isOk());
+        for (String path : new String[]{"/login", "/auth/login", "/actuator/env", "/executions/1/inconnue", "/ws/suivi"})
             mvc.perform(get(path).session(session)).andExpect(status().isForbidden());
         mvc.perform(get("/ws/iot").session(session)).andExpect(status().isUnauthorized());
     }

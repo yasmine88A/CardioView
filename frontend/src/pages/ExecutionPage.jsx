@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider.jsx'
 import ExecutionChart from '../components/ExecutionChart.jsx'
+import ExecutionList from '../components/ExecutionList.jsx'
 import { EXECUTION_ACTIONS, EXECUTION_STATE_LABELS, parseExecutionId } from '../lib/executionApi.js'
 import { SOURCE_LABELS } from '../lib/seanceApi.js'
 import { useExecution } from '../lib/useExecution.js'
@@ -10,7 +11,7 @@ import { useSuiviStream } from '../lib/useSuiviStream.js'
 const integerFormat = new Intl.NumberFormat('fr', { maximumFractionDigits: 0 })
 const displayDecimal = value => String(value).replace('.', ',')
 
-function ExecutionLookup({ invalidRoute }) {
+function ExecutionLookup({ client, invalidRoute }) {
   const navigate = useNavigate()
   const [value, setValue] = useState('')
   const [invalidInput, setInvalidInput] = useState(false)
@@ -43,6 +44,7 @@ function ExecutionLookup({ invalidRoute }) {
         Saisissez un numéro d’exécution entier et positif.
       </p>}
     </form>
+    <ExecutionList client={client} />
   </div>
 }
 
@@ -139,6 +141,6 @@ export default function ExecutionPage() {
   const { executionId } = useParams()
   const { client, user } = useAuth()
   const id = parseExecutionId(executionId)
-  return id === null ? <ExecutionLookup key={executionId ?? 'lookup'} invalidRoute={executionId !== undefined} />
+  return id === null ? <ExecutionLookup key={executionId ?? 'lookup'} client={client} invalidRoute={executionId !== undefined} />
     : <ExecutionDetails key={user.id + ':' + id} client={client} ownerId={user.id} id={id} />
 }

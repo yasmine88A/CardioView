@@ -490,6 +490,69 @@ class ExecutionPilotageApiIntegrationTest {
         measurementPage(owner, id, 0, 0).andExpect(status().isBadRequest());
     }
 
+    @Test
+    void listsBothOwnedSourcesNewestFirstAndPaginatesWithoutWriting() throws Exception {
+        Client owner = client(OPERATEUR_SUIVI);
+        var imported = prepareReplay(owner, "Time [s],HR\n0,75\n1,76\n");
+        long simulated = prepare(owner, 8, 2);
+        command(owner, simulated, "demarrer").andExpect(status().isOk());
+        time.advanceTo(Duration.ofSeconds(2));
+        command(owner, simulated, "pause").andExpect(status().isOk());
+        prepare(client(OPERATEUR_SUIVI), 9, 3);
+        String executionsSql = "SELECT * FROM cardioview.execution ORDER BY id";
+        var before = jdbc.queryForList(executionsSql);
+        var measurements = jdbc.queryForList("SELECT * FROM cardioview.mesure ORDER BY id");
+
+        executionList(owner, 0, 1, null).andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(1))
+                .andExpect(jsonPath("$.hasNext").value(true))
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(simulated))
+                .andExpect(jsonPath("$.content[0].source").value("SIMULATED"))
+                .andExpect(jsonPath("$.content[0].etat").value("PAUSED"))
+                .andExpect(jsonPath("$.content[0].positionCourante").value(1))
+                .andExpect(jsonPath("$.content[0].nomFichier").doesNotExist());
+        executionList(owner, 1, 1, null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.hasNext").value(false))
+                .andExpect(jsonPath("$.content[0].source").value("IMPORTED"))
+                .andExpect(jsonPath("$.content[0].nomFichier").value("c312.csv"))
+                .andExpect(jsonPath("$.content[0].seanceId").value(imported.session()))
+                .andExpect(jsonPath("$.content[0].id").value(imported.id()))
+                .andExpect(jsonPath("$.content[0].dateCreationSeance").isString());
+        executionList(owner, 0, 20, "IMPORTED").andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(imported.id()));
+        executionList(owner, 0, 20, "SIMULATED").andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(simulated));
+        executionList(owner, 2, 1, null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isEmpty());
+        assertThat(jdbc.queryForList(executionsSql)).isEqualTo(before);
+        assertThat(jdbc.queryForList("SELECT * FROM cardioview.mesure ORDER BY id")).isEqualTo(measurements);
+        assertThat(time.liveTasks()).isZero();
+    }
+
+    @Test
+    void listingRequiresAnOperatorAndRejectsInvalidFilters() throws Exception {
+        mvc.perform(get("/executions")).andExpect(status().isUnauthorized());
+        executionList(client(RESPONSABLE_DONNEES), 0, 20, null).andExpect(status().isForbidden());
+        Client owner = client(OPERATEUR_SUIVI);
+        executionList(owner, -1, 20, null).andExpect(status().isBadRequest());
+        executionList(owner, 0, 101, null).andExpect(status().isBadRequest());
+        executionList(owner, 0, 20, "UNKNOWN").andExpect(status().isBadRequest());
+    }
+
+    private ResultActions executionList(Client owner, int page, int size, String source) throws Exception {
+        var request = get("/executions").session(owner.token().session())
+                .param("page", String.valueOf(page)).param("size", String.valueOf(size));
+        if (source != null) {
+            request.param("source", source);
+        }
+        return mvc.perform(request);
+    }
+
     private ResultActions measurementPage(Client owner, long id, int afterPosition, int limit) throws Exception {
         return mvc.perform(get("/executions/{id}/mesures", id).session(owner.token().session())
                 .param("afterPosition", String.valueOf(afterPosition)).param("limit", String.valueOf(limit)));

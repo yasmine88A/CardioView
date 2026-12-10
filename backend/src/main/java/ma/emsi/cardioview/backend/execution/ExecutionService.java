@@ -12,7 +12,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -66,6 +68,26 @@ public class ExecutionService {
         // La séance, son bilan et ses mesures restent partagés et inchangés.
         return view(executions.saveAndFlush(new Execution(session, operator, null)));
     }
+
+    @Transactional(readOnly = true)
+    public ExecutionPage list(SourceType source, int page, int size) {
+        var operator = currentOperator(false);
+        if (page < 0 || size < 1 || size > 100) {
+            throw new IllegalArgumentException("Pagination invalide.");
+        }
+        var rows = executions.listOwned(operator.getId(), source == null ? null : source.name(),
+                size + 1, (long) page * size);
+        var content = rows.stream().limit(size).map(row -> new ExecutionItem(
+                row.getId(), row.getSeanceId(), row.getNomFichier(), SourceType.valueOf(row.getSource()),
+                EtatExecution.valueOf(row.getEtat()), row.getPositionCourante(),
+                row.getDateCreationSeance().toInstant(ZoneOffset.UTC))).toList();
+        return new ExecutionPage(content, page, size, rows.size() > size);
+    }
+
+    public record ExecutionPage(List<ExecutionItem> content, int page, int size, boolean hasNext) { }
+
+    public record ExecutionItem(long id, long seanceId, String nomFichier, SourceType source, EtatExecution etat,
+                                int positionCourante, Instant dateCreationSeance) { }
 
     @Transactional(readOnly = true)
     public ExecutionView read(Long executionId) {
