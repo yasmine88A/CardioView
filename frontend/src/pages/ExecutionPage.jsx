@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthProvider.jsx'
 import ExecutionChart from '../components/ExecutionChart.jsx'
 import ExecutionAnalysis from '../components/ExecutionAnalysis.jsx'
 import ExecutionList from '../components/ExecutionList.jsx'
+import ExecutionSurveillance from '../components/ExecutionSurveillance.jsx'
 import { EXECUTION_ACTIONS, EXECUTION_STATE_LABELS, parseExecutionId } from '../lib/executionApi.js'
 import { SOURCE_LABELS } from '../lib/seanceApi.js'
 import { useExecution } from '../lib/useExecution.js'
@@ -134,6 +135,8 @@ function ExecutionDetails({ id, client, ownerId }) {
       </div>
       {stream.missing && <p className="secondary" role="status">Certaines positions historiques n’ont aucune mesure enregistrée.</p>}
       <ExecutionChart points={stream.points} />
+      {!readError && stream.phase !== 'denied' && <ExecutionSurveillance client={client} id={id}
+        seanceId={execution.seanceId} source={execution.source} position={position} />}
       {!readError && <ExecutionAnalysis client={client} id={id} seanceId={execution.seanceId} source={execution.source} />}
     </>}
   </div>

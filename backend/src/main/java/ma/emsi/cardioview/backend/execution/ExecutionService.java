@@ -12,6 +12,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -135,16 +136,42 @@ public class ExecutionService {
                 position, state.dateDebut(), points);
     }
 
+    public record BpmObservation(int position, int index, BigDecimal elapsedSeconds, BigDecimal bpm, String quality) { }
+
+    public record SurveillanceWindow(long executionId, long seanceId, SourceType source, int position,
+                                     List<BpmObservation> observations) { }
+
+    @Transactional(readOnly = true)
+    public SurveillanceWindow readSurveillanceWindow(long id) {
+        var execution = ownedExecution(id, currentOperator(false), false);
+        int position = execution.snapshot().positionCourante();
+        var observations = position == 0 ? List.<BpmObservation>of()
+                : committedRows(execution, Math.max(0, position - 2), position).stream()
+                        .map(point -> new BpmObservation(point.position(), point.row().getIndexMesure(),
+                                point.row().getElapsedSeconds(), point.row().getBpm(), point.row().getQualite()))
+                        .toList();
+        return new SurveillanceWindow(id, execution.getSeance().getId(), execution.getMode(), position, observations);
+    }
+
     private List<ExecutionMeasurements.Point> committedPoints(Execution execution, int afterPosition, int through) {
+        return committedRows(execution, afterPosition, through).stream()
+                .map(point -> new ExecutionMeasurements.Point(point.position(), point.row().getIndexMesure(),
+                        point.row().getElapsedSeconds(), point.row().getBpm()))
+                .toList();
+    }
+
+    private record PositionedMeasure(int position, Mesure row) { }
+
+    private List<PositionedMeasure> committedRows(Execution execution, int afterPosition, int through) {
         boolean imported = execution.getMode() == SourceType.IMPORTED;
         var rows = imported
                 ? measures.importedPlaybackWindow(execution.getSeance().getId(), afterPosition, through - afterPosition)
                 : measures.simulatedPlaybackWindow(execution.getId(), afterPosition, through);
-        var points = new ArrayList<ExecutionMeasurements.Point>(rows.size());
+        var points = new ArrayList<PositionedMeasure>(rows.size());
         int importedPosition = afterPosition;
         for (Mesure row : rows) {
             int position = imported ? ++importedPosition : row.getIndexMesure() + 1;
-            points.add(new ExecutionMeasurements.Point(position, row.getIndexMesure(), row.getElapsedSeconds(), row.getBpm()));
+            points.add(new PositionedMeasure(position, row));
         }
         return points;
     }

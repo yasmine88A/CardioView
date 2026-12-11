@@ -48,6 +48,12 @@ function mount(path = '/suivi/9', { profile = operator, read = () => reply(view(
       if (response.ok) lastView = await response.clone().json()
       return response
     })
+    if (path.endsWith('/surveillance')) return reply({
+      executionId: lastView.id, seanceId: lastView.seanceId, source: lastView.source,
+      position: lastView.etat.positionCourante, status: 'NON_EVALUABLE', bpm: null, elapsedSeconds: null,
+      reasons: [lastView.etat.positionCourante === 0 ? 'AUCUNE_MESURE' : 'MESURE_MANQUANTE'],
+      variation: null, rules: { minBpm: 70, maxBpm: 110, variationBpm: 20, maxIntervalSeconds: 5 }, experimental: true,
+    })
     if (path.includes('/mesures?')) {
       const after = Number(new URLSearchParams(path.split('?')[1]).get('afterPosition'))
       if (history) return history(after, options)

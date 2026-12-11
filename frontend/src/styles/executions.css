@@ -6,7 +6,14 @@
 .execution-metrics dd { color: var(--bordeaux-dark); font-size: clamp(1.35rem, 3vw, 2rem); font-weight: 720; margin: 6px 0; overflow-wrap: anywhere; }
 .execution-point { margin-top: -12px; }
 .execution-stream-status { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-.execution-chart, .execution-analysis { min-width: 0; }
+.execution-chart, .execution-analysis, .execution-surveillance { min-width: 0; }
+.surveillance-status { margin: 10px 0; }
+.surveillance-ALERTE_POTENTIELLE { background: var(--bordeaux); color: white; }
+.surveillance-NON_EVALUABLE { background: #f2f1f4; color: var(--muted); }
+.surveillance-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 12px; }
+.surveillance-details dt { font-size: .85rem; color: var(--muted); }
+.surveillance-details dd { margin: 4px 0 0; font-weight: 650; color: var(--bordeaux-dark); }
+.surveillance-reasons { margin: 12px 0 0; padding-left: 22px; }
 .execution-analysis .execution-metrics { margin-top: 14px; }
 .execution-analysis .execution-metrics p { margin: 0; }
 .execution-analysis .execution-controls-head p { margin-bottom: 0; }

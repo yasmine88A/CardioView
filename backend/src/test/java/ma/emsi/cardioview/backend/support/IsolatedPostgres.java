@@ -11,7 +11,7 @@ public final class IsolatedPostgres {
         int port;
         try { port = Integer.parseInt(System.getProperty("cardioview.test.port", Integer.toString(defaultPort))); }
         catch (NumberFormatException error) { throw new IllegalArgumentException("Port de test invalide."); }
-        if (!Set.of(55435, 55437, 55438).contains(port)) {
+        if (!Set.of(55435, 55437, 55438, 55446).contains(port)) {
             throw new IllegalArgumentException("Port non réservé aux tests isolés.");
         }
         if (!database.equals("postgres") && !database.matches("cardioview_test_[a-z0-9_]+")) {
