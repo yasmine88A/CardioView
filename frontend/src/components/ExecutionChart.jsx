@@ -1,6 +1,7 @@
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 const initialDimension = { width: 700, height: 270 }
+const axisFormat = new Intl.NumberFormat('fr', { maximumFractionDigits: 2 })
 
 export default function ExecutionChart({ points }) {
   const chartPoints = points.flatMap((point, index) => {
@@ -17,7 +18,7 @@ export default function ExecutionChart({ points }) {
           <LineChart data={chartPoints} margin={{ top: 12, right: 18, bottom: 4, left: 0 }} accessibilityLayer>
             <CartesianGrid stroke="var(--rose)" vertical={false} />
             <XAxis dataKey="elapsedSeconds" type="number" unit=" s" domain={['dataMin', 'dataMax']} />
-            <YAxis unit=" BPM" domain={['auto', 'auto']} width={76} />
+            <YAxis unit=" BPM" domain={['auto', 'auto']} width={102} tickFormatter={value => axisFormat.format(value)} />
             <Tooltip labelFormatter={value => value + ' s'} />
             <Line dataKey="bpm" name="BPM" stroke="var(--bordeaux)" strokeWidth={2}
               dot={points.length <= 100 ? { r: 3 } : false} isAnimationActive={false} />
