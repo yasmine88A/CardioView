@@ -23,6 +23,8 @@ import java.util.List;
 @Transactional
 @PreAuthorize("hasRole('OPERATEUR_SUIVI')")
 public class ExecutionService {
+    public static final int ANALYSIS_WINDOW = 60;
+
     private final UtilisateurRepository users;
     private final SeanceRepository sessions;
     private final ConfigurationSimulationRepository configurations;
@@ -115,17 +117,36 @@ public class ExecutionService {
         if (through == afterPosition) {
             return new ExecutionMeasurements(id, source, state.etat(), committedPosition, through, List.of());
         }
-        boolean imported = source == SourceType.IMPORTED;
+        return new ExecutionMeasurements(id, source, state.etat(), committedPosition, through,
+                committedPoints(execution, afterPosition, through));
+    }
+
+    public record AnalysisWindow(long executionId, long seanceId, SourceType source, int position,
+                                 LocalDateTime startedAt, List<ExecutionMeasurements.Point> points) { }
+
+    @Transactional(readOnly = true)
+    public AnalysisWindow readAnalysisWindow(long id) {
+        var execution = ownedExecution(id, currentOperator(false), false);
+        var state = execution.snapshot();
+        int position = state.positionCourante();
+        var points = position == 0 ? List.<ExecutionMeasurements.Point>of()
+                : committedPoints(execution, Math.max(0, position - ANALYSIS_WINDOW), position);
+        return new AnalysisWindow(id, execution.getSeance().getId(), execution.getMode(),
+                position, state.dateDebut(), points);
+    }
+
+    private List<ExecutionMeasurements.Point> committedPoints(Execution execution, int afterPosition, int through) {
+        boolean imported = execution.getMode() == SourceType.IMPORTED;
         var rows = imported
                 ? measures.importedPlaybackWindow(execution.getSeance().getId(), afterPosition, through - afterPosition)
-                : measures.simulatedPlaybackWindow(id, afterPosition, through);
+                : measures.simulatedPlaybackWindow(execution.getId(), afterPosition, through);
         var points = new ArrayList<ExecutionMeasurements.Point>(rows.size());
         int importedPosition = afterPosition;
         for (Mesure row : rows) {
             int position = imported ? ++importedPosition : row.getIndexMesure() + 1;
             points.add(new ExecutionMeasurements.Point(position, row.getIndexMesure(), row.getElapsedSeconds(), row.getBpm()));
         }
-        return new ExecutionMeasurements(id, source, state.etat(), committedPosition, through, points);
+        return points;
     }
 
     record CommandResult(ExecutionView view, ExecutionTimeline timeline) { }

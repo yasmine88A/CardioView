@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider.jsx'
 import ExecutionChart from '../components/ExecutionChart.jsx'
+import ExecutionAnalysis from '../components/ExecutionAnalysis.jsx'
 import ExecutionList from '../components/ExecutionList.jsx'
 import { EXECUTION_ACTIONS, EXECUTION_STATE_LABELS, parseExecutionId } from '../lib/executionApi.js'
 import { SOURCE_LABELS } from '../lib/seanceApi.js'
@@ -133,6 +134,7 @@ function ExecutionDetails({ id, client, ownerId }) {
       </div>
       {stream.missing && <p className="secondary" role="status">Certaines positions historiques n’ont aucune mesure enregistrée.</p>}
       <ExecutionChart points={stream.points} />
+      {!readError && <ExecutionAnalysis client={client} id={id} seanceId={execution.seanceId} source={execution.source} />}
     </>}
   </div>
 }

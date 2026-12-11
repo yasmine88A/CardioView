@@ -210,7 +210,8 @@ class ExecutionPilotageApiIntegrationTest {
         mvc.perform(post("/executions/{id}/demarrer", id).session(owner.token().session()))
                 .andExpect(status().isForbidden());
         send(post("/executions/{id}/demarrer", id), token(null)).andExpect(status().isUnauthorized());
-        send(post("/executions/{id}/analyses", id), owner.token()).andExpect(status().isForbidden());
+        send(post("/executions/{id}/analyses", id), owner.token()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.arima.status").value("INSUFFICIENT_DATA"));
         assertState(owner, id, "PREPARED", 0, null, null);
         assertThat(time.liveTasks()).isZero();
     }

@@ -6,7 +6,10 @@
 .execution-metrics dd { color: var(--bordeaux-dark); font-size: clamp(1.35rem, 3vw, 2rem); font-weight: 720; margin: 6px 0; overflow-wrap: anywhere; }
 .execution-point { margin-top: -12px; }
 .execution-stream-status { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-.execution-chart { min-width: 0; }
+.execution-chart, .execution-analysis { min-width: 0; }
+.execution-analysis .execution-metrics { margin-top: 14px; }
+.execution-analysis .execution-metrics p { margin: 0; }
+.execution-analysis .execution-controls-head p { margin-bottom: 0; }
 .execution-chart-empty { min-height: 182px; display: grid; place-items: center; padding: 16px; text-align: center;
   border: 1px solid var(--rose); background: #fdf7fa; border-radius: 6px; color: var(--muted); }
 .execution-controls-head, .execution-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }

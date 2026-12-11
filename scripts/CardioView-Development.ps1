@@ -7,6 +7,7 @@ param(
     [ValidateRange(1024,65535)][int]$BackendPort = 18093,
     [ValidateRange(1024,65535)][int]$IotPort = 18094,
     [ValidateRange(1024,65535)][int]$FrontendPort = 5188,
+    [ValidateRange(1024,65535)][int]$AnalysisPort = 18095,
     [switch]$NoBrowser,
     [switch]$Shortcut
 )
@@ -14,10 +15,10 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $root = Split-Path -Parent $PSScriptRoot
 $state = [IO.Path]::GetFullPath($StateDirectory).TrimEnd('\')
-$ports = @($PostgresPort, $BackendPort, $IotPort, $FrontendPort)
-if (@($ports | Select-Object -Unique).Count -ne 4 -or
+$ports = @($PostgresPort, $BackendPort, $IotPort, $FrontendPort, $AnalysisPort)
+if (@($ports | Select-Object -Unique).Count -ne $ports.Count -or
     @($ports | Where-Object { $_ -in 55432,55434,55439,55441,55444 }).Count -gt 0) {
-    throw 'Choisissez quatre ports distincts, hors des ports réservés aux autres bases CardioView.'
+    throw 'Choisissez des ports distincts, hors des ports réservés aux autres bases CardioView.'
 }
 if ($state -eq $root -or ($state.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase) -and
     -not $state.StartsWith((Join-Path $root 'tmp') + '\', [StringComparison]::OrdinalIgnoreCase))) {
@@ -37,6 +38,10 @@ $runtime = Join-Path $state 'runtime'
 $jar = Join-Path $runtime 'backend-0.1.0-SNAPSHOT.jar'
 $iotJar = Join-Path $runtime 'iot-simulator-0.1.0-SNAPSHOT.jar'
 $iotHealth = "http://127.0.0.1:$IotPort/actuator/health/iot"
+$analysisDir = Join-Path $root 'analysis-service'
+$analysisVenv = Join-Path $runtime 'analysis-venv'
+$analysisPython = Join-Path $analysisVenv 'Scripts\python.exe'
+$analysis = "http://127.0.0.1:$AnalysisPort"
 $frontDir = Join-Path $root 'frontend'
 $frontOutput = Join-Path $state 'frontend-dist'
 $vite = Join-Path $frontDir 'node_modules\vite\bin\vite.js'
@@ -49,6 +54,7 @@ $specs = @{
     backend = @{ Port = $BackendPort; Path = $java; Marker = $jar; PortArg = "--server.port=$BackendPort" }
     iot = @{ Port = $IotPort; Path = $java; Marker = $iotJar; PortArg = "--server.port=$IotPort" }
     frontend = @{ Port = $FrontendPort; Path = $node; Marker = $vite; PortArg = "--port $FrontendPort" }
+    analysis = @{ Port = $AnalysisPort; Path = $analysisPython; Marker = $analysisDir; PortArg = "--port $AnalysisPort" }
 }
 
 function Read-Manifest {
@@ -124,6 +130,11 @@ function Test-Docker {
     return ($LASTEXITCODE -eq 0 -and $engine -eq 'linux')
 }
 
+function Test-ServiceCommandLine($Spec, [string]$CommandLine) {
+    return ($CommandLine -and $CommandLine.IndexOf($Spec.Marker, [StringComparison]::OrdinalIgnoreCase) -ge 0 -and
+        [regex]::IsMatch($CommandLine, ('(?:^|\s)' + [regex]::Escape($Spec.PortArg) + '(?:\s|$)')))
+}
+
 function Get-OwnedProcess([string]$Name) {
     $path = Join-Path $state "$Name.pid.json"
     if (-not (Test-Path -LiteralPath $path)) { return }
@@ -132,17 +143,26 @@ function Get-OwnedProcess([string]$Name) {
     if (-not $proc -or $proc.StartTime.ToUniversalTime().Ticks.ToString() -ne [string]$saved.StartTicks) { return }
     $spec = $specs[$Name]
     $meta = Get-CimInstance Win32_Process -Filter "ProcessId = $($proc.Id)" -ErrorAction Stop
-    if ($proc.Path -ne $spec.Path -or -not $meta.CommandLine -or
-        $meta.CommandLine.IndexOf($spec.Marker, [StringComparison]::OrdinalIgnoreCase) -lt 0 -or
-        -not ([regex]::IsMatch($meta.CommandLine, ('(?:^|\s)' + [regex]::Escape($spec.PortArg) + '(?:\s|$)')))) { return }
+    if ($proc.Path -ne $spec.Path -or -not (Test-ServiceCommandLine $spec $meta.CommandLine)) { return }
     return $proc
+}
+
+function Get-OwnedServiceIds([string]$Name, $Process) {
+    if (-not $Process) { return }
+    $Process.Id
+    # Sous Windows, le python.exe du venv peut lancer un second processus qui ecoute sur le port.
+    if ($Name -eq 'analysis') {
+        Get-CimInstance Win32_Process -Filter "ParentProcessId = $($Process.Id)" | Where-Object {
+            $_.Name -eq 'python.exe' -and (Test-ServiceCommandLine $specs[$Name] $_.CommandLine)
+        } | Select-Object -ExpandProperty ProcessId
+    }
 }
 
 function Confirm-PortOwnership([string]$Name) {
     $spec = $specs[$Name]
-    $proc = Get-OwnedProcess $Name
+    $ownedIds = @(Get-OwnedServiceIds $Name (Get-OwnedProcess $Name))
     foreach ($listener in @(Get-NetTCPConnection -State Listen -LocalPort $spec.Port -ErrorAction SilentlyContinue)) {
-        if (-not $proc -or $listener.OwningProcess -ne $proc.Id -or $listener.LocalAddress -ne '127.0.0.1') {
+        if ($listener.OwningProcess -notin $ownedIds -or $listener.LocalAddress -ne '127.0.0.1') {
             throw "Le port $($spec.Port) est occupé par un autre service."
         }
     }
@@ -165,22 +185,55 @@ function Start-Tracked([string]$Name, [string[]]$Arguments, [string]$Directory) 
     } | ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $state "$Name.pid.json") -Encoding UTF8
 }
 
-function Wait-Ready([string]$Name, [string]$HealthUrl) {
+function Wait-Ready([string]$Name, [string]$HealthUrl, [switch]$PassThru) {
     $port = $specs[$Name].Port
     $deadline = (Get-Date).AddSeconds(90)
     do {
         $proc = Get-OwnedProcess $Name
         if (-not $proc) { throw "Le service $Name s''est arrêté. Consultez les journaux locaux." }
-        $listener = Get-NetTCPConnection -State Listen -LocalPort $port -LocalAddress 127.0.0.1 -OwningProcess $proc.Id -ErrorAction SilentlyContinue
+        $ownedIds = @(Get-OwnedServiceIds $Name $proc)
+        $listener = Get-NetTCPConnection -State Listen -LocalPort $port -LocalAddress 127.0.0.1 -OwningProcess $ownedIds -ErrorAction SilentlyContinue
         if ($listener) {
             try {
                 $health = Invoke-RestMethod -Uri $HealthUrl -TimeoutSec 3
-                if ($health.status -eq 'UP') { return }
+                if ($health.status -eq 'UP' -and ($Name -ne 'analysis' -or
+                    ($health.service -eq 'analysis' -and $health.models.ARIMA.ready -eq $true))) {
+                    if ($PassThru) { return $health }
+                    return
+                }
             } catch { }
         }
         Start-Sleep -Milliseconds 750
     } while ((Get-Date) -lt $deadline)
     throw "Le service $Name ne répond pas à temps. Consultez les journaux locaux."
+}
+
+function Initialize-Analysis {
+    $requirements = Join-Path $analysisDir 'requirements.txt'
+    $dependencyFiles = @($requirements, (Join-Path $analysisDir 'training\requirements-arima.lock'),
+        (Join-Path $analysisDir 'training\requirements-xgboost.lock'))
+    $hasher = [Security.Cryptography.SHA256]::Create()
+    try {
+        $fingerprint = ($dependencyFiles | ForEach-Object {
+            $stream = [IO.File]::OpenRead($_)
+            try { [BitConverter]::ToString($hasher.ComputeHash($stream)).Replace('-', '') }
+            finally { $stream.Dispose() }
+        }) -join ':'
+    } finally { $hasher.Dispose() }
+    $installed = Join-Path $analysisVenv 'requirements.sha256'
+    if ((Test-Path -LiteralPath $analysisPython) -and (Test-Path -LiteralPath $installed) -and
+        (Get-Content -LiteralPath $installed -Raw).Trim() -eq $fingerprint) { return }
+
+    if (-not (Test-Path -LiteralPath $analysisPython)) {
+        $python = Get-Command python.exe -CommandType Application | Select-Object -First 1 -ExpandProperty Source
+        & $python -I -c 'import sys; raise SystemExit(sys.version_info[:2] != (3, 14))'
+        if ($LASTEXITCODE -ne 0) { throw 'Python 3.14 est requis pour le service FastAPI de developpement.' }
+        & $python -I -m venv $analysisVenv
+        if ($LASTEXITCODE -ne 0) { throw "Impossible de creer l'environnement Python de developpement." }
+    }
+    & $analysisPython -I -m pip install --disable-pip-version-check --no-input --retries 1 -r $requirements *> (Join-Path $logDir 'install-analysis.log')
+    if ($LASTEXITCODE -ne 0) { throw "Echec de l'installation FastAPI. Consultez install-analysis.log." }
+    Set-Content -LiteralPath $installed -Value $fingerprint -Encoding ASCII
 }
 
 function Build-Services([string]$Modules) {
@@ -242,7 +295,7 @@ function Clear-InheritedOverrides {
 }
 
 function Start-Development {
-    foreach ($name in @('backend','iot','frontend')) { Confirm-PortOwnership $name }
+    foreach ($name in @('backend','iot','frontend','analysis')) { Confirm-PortOwnership $name }
     if (-not (Test-Docker)) { throw 'Démarrez Docker Desktop et vérifiez que le moteur Linux répond.' }
     $manifest = Read-Manifest
     if (-not $manifest) { $manifest = New-DevelopmentDatabase }
@@ -262,6 +315,16 @@ function Start-Development {
     $iotToken = Read-PrivateSecret 'iot' 'cardioview-dev-iot' -Create
     if ($iotToken -cnotmatch '^[A-Za-z0-9_-]{43,128}$') { throw 'Jeton IoT de développement invalide.' }
     Clear-InheritedOverrides
+    if (-not (Get-OwnedProcess 'analysis')) {
+        Initialize-Analysis
+        Start-Tracked 'analysis' @('-I','-B','-m','uvicorn','app.main:app','--app-dir', ('"' + $analysisDir + '"'),
+            '--host','127.0.0.1','--port',$AnalysisPort,'--workers','1') $state
+    }
+    $analysisHealth = Wait-Ready 'analysis' "$analysis/health" -PassThru
+    if ($analysisHealth.modelsReady -ne $true) {
+        Write-Warning "XGBoost indisponible ($($analysisHealth.models.XGBoost.reason)). ARIMA reste disponible."
+    }
+
     if (-not (Get-OwnedProcess 'backend')) {
         Build-Services 'backend,iot-simulator'
         $env:SPRING_DATASOURCE_PASSWORD = Read-PrivateSecret 'postgres' $dbUser
@@ -280,6 +343,7 @@ function Start-Development {
                 "--spring.flyway.url=$jdbc",
                 "--spring.flyway.user=$dbUser",
                 '--spring.flyway.clean-disabled=true',
+                "--cardioview.analysis-base-url=$analysis",
                 "--cardioview.suivi.allowed-origins=$front,http://localhost:$FrontendPort"
             ) $state
         } finally {
@@ -335,10 +399,12 @@ function Stop-Development {
     $manifest = Read-Manifest
     $db = $null
     if ($manifest -and (Test-Docker)) { $db = Get-OwnedDatabase $manifest }
-    foreach ($name in @('frontend','iot','backend')) {
+    foreach ($name in @('frontend','iot','backend','analysis')) {
         $proc = Get-OwnedProcess $name
         if ($proc) {
-            Stop-Process -InputObject $proc
+            $children = @(Get-OwnedServiceIds $name $proc | Where-Object { $_ -ne $proc.Id })
+            if ($children) { Stop-Process -Id $children }
+            if (-not $proc.HasExited) { Stop-Process -InputObject $proc }
             if (-not $proc.WaitForExit(15000)) { throw "Le service $name ne s'est pas arrêté." }
         }
     }

@@ -62,6 +62,80 @@ function mount(path = '/suivi/9', { profile = operator, read = () => reply(view(
   return fetchImpl
 }
 
+function analysisResponse(overrides = {}) {
+  return {
+    executionId: 9, seanceId: 7, source: 'IMPORTED', position: 60, forecastAt: 59,
+    horizonSeconds: 10, experimental: true,
+    arima: { model: 'ARIMA', version: 'bidmc-arima-v1', status: 'OK', bpm: 73.25, trend: null, reason: null },
+    xgboost: { model: 'XGBOOST', version: 'bidmc-xgboost-v1', status: 'OK', bpm: null, trend: 'HAUSSE', reason: null },
+    ...overrides,
+  }
+}
+
+test('déclenche une seule analyse sur clic avec CSRF et rend les deux résultats réels', async () => {
+  const response = deferred()
+  const network = mount('/suivi/9', { read: () => reply(view('STOPPED', { position: 60 })), write: () => response.promise })
+  const button = await screen.findByRole('button', { name: 'Lancer l’analyse' })
+  const panel = screen.getByRole('region', { name: 'Analyse de la fréquence cardiaque' })
+  expect(callsFor(network, '/api/executions/9/analyses')).toHaveLength(0)
+  await subscribed()
+  expect(callsFor(network, '/api/executions/9/analyses')).toHaveLength(0)
+
+  fireEvent.click(button)
+  fireEvent.click(button)
+  expect(button.disabled).toBe(true)
+  expect(within(panel).getByText('Calcul en cours…')).toBeTruthy()
+  await waitFor(() => expect(callsFor(network, '/api/executions/9/analyses')).toHaveLength(1))
+  const options = callsFor(network, '/api/executions/9/analyses')[0][1]
+  expect(options.method).toBe('POST')
+  expect(options.headers['X-CSRF-TOKEN']).toBe('jeton-test')
+  expect(options.body).toBeUndefined()
+  response.resolve(reply(analysisResponse()))
+  expect(await within(panel).findByText('73,25 BPM')).toBeTruthy()
+  expect(within(panel).getByText('HAUSSE')).toBeTruthy()
+  expect(within(panel).getByText(/Horizon \+10 s.*Référence 59 s.*Position 60/)).toBeTruthy()
+  expect(within(panel).getByText(/Résultats expérimentaux/)).toBeTruthy()
+})
+
+test('refuse un résultat destiné à une autre exécution', async () => {
+  mount('/suivi/9', { write: () => reply(analysisResponse({ executionId: 112 })) })
+  fireEvent.click(await screen.findByRole('button', { name: 'Lancer l’analyse' }))
+  expect((await screen.findByRole('alert')).textContent).toMatch(/réponse du serveur est inattendue/)
+  expect(screen.queryByText('HAUSSE')).toBeNull()
+})
+
+test('présente les données insuffisantes et une panne FastAPI sans valeur de remplacement', async () => {
+  const valid = analysisResponse()
+  mount('/suivi/9', { write: () => reply(analysisResponse({
+    arima: { ...valid.arima, status: 'INSUFFICIENT_DATA', bpm: null, reason: 'HISTORY_GAP_TOO_LONG' },
+    xgboost: { ...valid.xgboost, status: 'SERVICE_UNAVAILABLE', trend: null, reason: 'FASTAPI_TIMEOUT' },
+  })) })
+  const button = await screen.findByRole('button', { name: 'Lancer l’analyse' })
+  const panel = screen.getByRole('region', { name: 'Analyse de la fréquence cardiaque' })
+  fireEvent.click(button)
+  expect(await within(panel).findByText('Une lacune dépasse deux secondes.')).toBeTruthy()
+  expect(within(panel).getByText(/délai de réponse du service d’analyse est dépassé/)).toBeTruthy()
+  expect(within(panel).getAllByText('—')).toHaveLength(2)
+})
+
+test('annule la requête lorsque l’opérateur quitte le suivi', async () => {
+  const response = deferred()
+  const network = mount('/suivi/9', { write: () => response.promise })
+  fireEvent.click(await screen.findByRole('button', { name: 'Lancer l’analyse' }))
+  await waitFor(() => expect(callsFor(network, '/api/executions/9/analyses')).toHaveLength(1))
+  fireEvent.click(screen.getByRole('link', { name: 'Ouvrir une autre exécution' }))
+  expect(callsFor(network, '/api/executions/9/analyses')[0][1].signal.aborted).toBe(true)
+  await act(async () => response.resolve(reply(analysisResponse())))
+  expect(screen.queryByText('73,25 BPM')).toBeNull()
+})
+
+test('affiche le refus Spring sans valeur de modèle', async () => {
+  mount('/suivi/9', { write: () => reply({ code: 'ACCESS_DENIED' }, 403) })
+  fireEvent.click(await screen.findByRole('button', { name: 'Lancer l’analyse' }))
+  expect((await screen.findByRole('alert')).textContent).toMatch(/Accès refusé/)
+  expect(screen.queryByText('HAUSSE')).toBeNull()
+})
+
 const action = name => screen.getByRole('button', { name })
 const callsFor = (request, path) => request.mock.calls.filter(([url]) => url === path)
 const tick = async ms => { await act(async () => { await vi.advanceTimersByTimeAsync(ms) }) }

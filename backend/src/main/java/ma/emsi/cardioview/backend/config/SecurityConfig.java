@@ -42,7 +42,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/simulations", "/seances/{id}/executions").hasRole(OPERATEUR_SUIVI)
                         .requestMatchers(HttpMethod.GET, "/executions", "/executions/{id}", "/executions/{id}/mesures", "/ws/suivi").hasRole(OPERATEUR_SUIVI)
                         .requestMatchers(HttpMethod.POST, "/executions/{id}/demarrer", "/executions/{id}/pause",
-                                "/executions/{id}/reprendre", "/executions/{id}/arreter").hasRole(OPERATEUR_SUIVI)
+                                "/executions/{id}/reprendre", "/executions/{id}/arreter", "/executions/{id}/analyses").hasRole(OPERATEUR_SUIVI)
                         .anyRequest().denyAll())
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint((request, response, error) -> responses.error(response, 401,

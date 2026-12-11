@@ -12,7 +12,7 @@ $analysisPython = 'analysis-service/.venv/Scripts/python.exe'
 Ouvrir [Swagger](http://127.0.0.1:8000/docs) ou consulter
 [`GET /health`](http://127.0.0.1:8000/health). La santé indique séparément
 la disponibilité des deux méthodes. Le service est destiné à la boucle locale
-et ne requiert aucune connexion PostgreSQL. Son intégration à Spring Boot et React est ultérieure.
+et ne requiert aucune connexion PostgreSQL.
 
 ## Prédictions
 
@@ -73,6 +73,39 @@ l'ordre des caractéristiques, l'encodage des classes et l'objectif du
 classifieur. Le service utilise directement l'artefact natif approuvé.
 Sur un autre poste, suivre les [instructions de reconstruction](training/README-XGBoost.md#reproduction-sous-windows)
 pour mettre en place les deux fichiers. ARIMA reste disponible si le modèle XGBoost est absent.
+
+## Intégration avec CardioView · C4-16 à C4-18
+
+Dans **Suivi**, le bouton **Lancer l’analyse** appelle
+`POST /api/executions/{id}/analyses` avec la session et le jeton CSRF de
+l'opérateur. Le backend contrôle son rôle et la propriété de la séance et
+de l'exécution. Il sélectionne les dernières mesures jusqu'à la position
+persistée de cette exécution. Pour une relecture, les mesures CSV originales
+sont bornées par la position rejouée. Pour une simulation, les mesures viennent
+uniquement de l'exécution choisie. Aucune valeur postérieure ne part vers FastAPI.
+
+Configurer `ANALYSIS_BASE_URL` sur un port HTTP de la boucle locale
+(par défaut `http://localhost:8000`). Spring effectue deux appels avec des
+délais de connexion et de lecture distincts. Les requêtes FastAPI contiennent
+seulement les temps écoulés, les BPM et l'horizon. Elles n'incluent aucun
+identifiant d'utilisateur ou de séance. Un calcul manuel en cours bloque le
+second clic. La progression et les événements WebSocket ne déclenchent aucun
+calcul automatique.
+
+Le retour Spring identifie l'exécution, la séance, la source, la position,
+l'origine en secondes, l'horizon et les résultats `arima` et `xgboost`. Le
+code HTTP 200 contient les statuts propres aux modèles, y compris un échec
+partiel ou une panne FastAPI. Les erreurs de session et de droits restent des
+401 ou 403. Une fenêtre à cadence fractionnaire est signalée sans arrondir les
+instants. La réponse indique l'origine utilisée même si l'exécution avance
+pendant le calcul.
+
+Pour une origine exploitable, les deux statuts sont enregistrés ensemble dans
+`resultat_modele` (migration V4). `instant_reference` représente le repère
+logique UTC de l'exécution (date de début + temps écoulé), y compris après une
+pause. En l'absence d'origine exploitable, l'API signale l'insuffisance des données
+et aucune ligne n'est créée. Les cartes se recalculent sur demande après
+rechargement de la page.
 
 ## Tests
 

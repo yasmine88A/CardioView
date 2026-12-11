@@ -30,6 +30,8 @@ class BootstrapTest {
     @MockitoBean private SeanceRepository sessions;
     @MockitoBean private RoleRepository roles;
     @MockitoBean private ExecutionRepository executions;
+    @MockitoBean private ResultatModeleRepository modelResults;
+    @MockitoBean private org.springframework.transaction.support.TransactionTemplate transaction;
     @MockitoBean private MesureRepository measures;
     @MockitoBean private ConfigurationSimulationRepository configurations;
     @Autowired
